@@ -1,0 +1,503 @@
+{
+  "meta": {
+    "fonte": "D:\\Faculdade\\LabExpSoftware\\laboratorio-experimentacao-de-software\\lab05\\dados\\reais (validado por validar_s02.py)",
+    "alfa": 0.05,
+    "n_warm_por_celula": 80,
+    "n_cold_por_celula": 10,
+    "semente": 175,
+    "n_bootstrap": 10000,
+    "numpy": "2.5.5",
+    "scipy": "1.18.1"
+  },
+  "desempenho_http": {
+    "m1_ttfb": {
+      "login": {
+        "4.5_lts": {
+          "n": 80,
+          "mediana_ms": 14.07,
+          "iqr_ms": 4.45,
+          "media_ms": 14.57,
+          "desvio_padrao_ms": 3.23,
+          "p50_ms": 14.07,
+          "p95_ms": 19.56
+        },
+        "5.3_lts": {
+          "n": 80,
+          "mediana_ms": 15.51,
+          "iqr_ms": 4.69,
+          "media_ms": 16.27,
+          "desvio_padrao_ms": 3.56,
+          "p50_ms": 15.51,
+          "p95_ms": 23.73
+        },
+        "razao_medianas": 1.102,
+        "variacao_percentual": 10.2,
+        "mann_whitney": {
+          "u": 2332.5,
+          "p": 0.0030885621290119383,
+          "p_holm": 0.009265686387035815
+        },
+        "delta_cliff": {
+          "d": 0.271,
+          "magnitude": "pequeno",
+          "ic95": [
+            0.096,
+            0.438
+          ]
+        }
+      },
+      "dashboard": {
+        "4.5_lts": {
+          "n": 80,
+          "mediana_ms": 62.25,
+          "iqr_ms": 11.26,
+          "media_ms": 62.33,
+          "desvio_padrao_ms": 8.76,
+          "p50_ms": 62.25,
+          "p95_ms": 75.96
+        },
+        "5.3_lts": {
+          "n": 80,
+          "mediana_ms": 59.56,
+          "iqr_ms": 20.58,
+          "media_ms": 61.51,
+          "desvio_padrao_ms": 15.32,
+          "p50_ms": 59.56,
+          "p95_ms": 89.61
+        },
+        "razao_medianas": 0.957,
+        "variacao_percentual": -4.3,
+        "mann_whitney": {
+          "u": 3560.5,
+          "p": 0.21924202049720287,
+          "p_holm": 0.21924202049720287
+        },
+        "delta_cliff": {
+          "d": -0.113,
+          "magnitude": "desprezível",
+          "ic95": [
+            -0.295,
+            0.073
+          ]
+        }
+      },
+      "curso": {
+        "4.5_lts": {
+          "n": 80,
+          "mediana_ms": 51.77,
+          "iqr_ms": 11.01,
+          "media_ms": 53.95,
+          "desvio_padrao_ms": 9.13,
+          "p50_ms": 51.77,
+          "p95_ms": 72.7
+        },
+        "5.3_lts": {
+          "n": 80,
+          "mediana_ms": 55.32,
+          "iqr_ms": 11.24,
+          "media_ms": 56.44,
+          "desvio_padrao_ms": 9.22,
+          "p50_ms": 55.32,
+          "p95_ms": 71.82
+        },
+        "razao_medianas": 1.069,
+        "variacao_percentual": 6.9,
+        "mann_whitney": {
+          "u": 2648.5,
+          "p": 0.06005947513214194,
+          "p_holm": 0.12011895026428387
+        },
+        "delta_cliff": {
+          "d": 0.172,
+          "magnitude": "pequeno",
+          "ic95": [
+            -0.006,
+            0.348
+          ]
+        }
+      },
+      "tentativa_quiz": {
+        "4.5_lts": {
+          "n": 80,
+          "mediana_ms": 76.03,
+          "iqr_ms": 19.36,
+          "media_ms": 75.68,
+          "desvio_padrao_ms": 13.75,
+          "p50_ms": 76.03,
+          "p95_ms": 95.36
+        },
+        "5.3_lts": {
+          "n": 80,
+          "mediana_ms": 84.13,
+          "iqr_ms": 24.05,
+          "media_ms": 84.69,
+          "desvio_padrao_ms": 17.73,
+          "p50_ms": 84.13,
+          "p95_ms": 120.98
+        },
+        "razao_medianas": 1.107,
+        "variacao_percentual": 10.7,
+        "mann_whitney": {
+          "u": 2216.5,
+          "p": 0.0007947735838069757,
+          "p_holm": 0.0031790943352279027
+        },
+        "delta_cliff": {
+          "d": 0.307,
+          "magnitude": "pequeno",
+          "ic95": [
+            0.135,
+            0.473
+          ]
+        }
+      }
+    },
+    "m2_tempo_total": {
+      "login": {
+        "4.5_lts": {
+          "n": 80,
+          "mediana_ms": 43.17,
+          "iqr_ms": 13.48,
+          "media_ms": 43.54,
+          "desvio_padrao_ms": 9.75,
+          "p50_ms": 43.17,
+          "p95_ms": 60.16
+        },
+        "5.3_lts": {
+          "n": 80,
+          "mediana_ms": 46.47,
+          "iqr_ms": 14.22,
+          "media_ms": 46.22,
+          "desvio_padrao_ms": 8.52,
+          "p50_ms": 46.47,
+          "p95_ms": 58.24
+        },
+        "razao_medianas": 1.076,
+        "variacao_percentual": 7.6,
+        "mann_whitney": {
+          "u": 2646.5,
+          "p": 0.05913603748241606,
+          "p_holm": 0.1349151068697924
+        },
+        "delta_cliff": {
+          "d": 0.173,
+          "magnitude": "pequeno",
+          "ic95": [
+            -0.006,
+            0.35
+          ]
+        }
+      },
+      "dashboard": {
+        "4.5_lts": {
+          "n": 80,
+          "mediana_ms": 91.48,
+          "iqr_ms": 16.83,
+          "media_ms": 91.38,
+          "desvio_padrao_ms": 11.75,
+          "p50_ms": 91.48,
+          "p95_ms": 107.21
+        },
+        "5.3_lts": {
+          "n": 80,
+          "mediana_ms": 86.95,
+          "iqr_ms": 26.85,
+          "media_ms": 91.72,
+          "desvio_padrao_ms": 17.79,
+          "p50_ms": 86.95,
+          "p95_ms": 125.25
+        },
+        "razao_medianas": 0.95,
+        "variacao_percentual": -5.0,
+        "mann_whitney": {
+          "u": 3343.5,
+          "p": 0.6255464731093231,
+          "p_holm": 0.6255464731093231
+        },
+        "delta_cliff": {
+          "d": -0.045,
+          "magnitude": "desprezível",
+          "ic95": [
+            -0.234,
+            0.142
+          ]
+        }
+      },
+      "curso": {
+        "4.5_lts": {
+          "n": 80,
+          "mediana_ms": 83.3,
+          "iqr_ms": 16.44,
+          "media_ms": 83.96,
+          "desvio_padrao_ms": 12.29,
+          "p50_ms": 83.3,
+          "p95_ms": 104.98
+        },
+        "5.3_lts": {
+          "n": 80,
+          "mediana_ms": 87.45,
+          "iqr_ms": 17.39,
+          "media_ms": 87.62,
+          "desvio_padrao_ms": 11.67,
+          "p50_ms": 87.45,
+          "p95_ms": 106.21
+        },
+        "razao_medianas": 1.05,
+        "variacao_percentual": 5.0,
+        "mann_whitney": {
+          "u": 2612.0,
+          "p": 0.044971702289930804,
+          "p_holm": 0.1349151068697924
+        },
+        "delta_cliff": {
+          "d": 0.184,
+          "magnitude": "pequeno",
+          "ic95": [
+            0.006,
+            0.356
+          ]
+        }
+      },
+      "tentativa_quiz": {
+        "4.5_lts": {
+          "n": 80,
+          "mediana_ms": 106.66,
+          "iqr_ms": 22.83,
+          "media_ms": 105.75,
+          "desvio_padrao_ms": 16.43,
+          "p50_ms": 106.66,
+          "p95_ms": 131.99
+        },
+        "5.3_lts": {
+          "n": 80,
+          "mediana_ms": 112.69,
+          "iqr_ms": 22.39,
+          "media_ms": 114.37,
+          "desvio_padrao_ms": 18.33,
+          "p50_ms": 112.69,
+          "p95_ms": 143.34
+        },
+        "razao_medianas": 1.057,
+        "variacao_percentual": 5.7,
+        "mann_whitney": {
+          "u": 2391.0,
+          "p": 0.0057959403588707555,
+          "p_holm": 0.023183761435483022
+        },
+        "delta_cliff": {
+          "d": 0.253,
+          "magnitude": "pequeno",
+          "ic95": [
+            0.083,
+            0.422
+          ]
+        }
+      }
+    },
+    "cold_ttfb": {
+      "login": {
+        "4.5_lts": {
+          "n": 10,
+          "mediana_ms": 36.34,
+          "iqr_ms": 14.48,
+          "media_ms": 35.65,
+          "desvio_padrao_ms": 12.41,
+          "p50_ms": 36.34,
+          "p95_ms": 51.82,
+          "penalidade_cache_frio": 2.58
+        },
+        "5.3_lts": {
+          "n": 10,
+          "mediana_ms": 26.73,
+          "iqr_ms": 13.53,
+          "media_ms": 33.62,
+          "desvio_padrao_ms": 11.32,
+          "p50_ms": 26.73,
+          "p95_ms": 52.89,
+          "penalidade_cache_frio": 1.72
+        },
+        "razao_medianas_cold": 0.736
+      },
+      "dashboard": {
+        "4.5_lts": {
+          "n": 10,
+          "mediana_ms": 159.78,
+          "iqr_ms": 34.4,
+          "media_ms": 146.65,
+          "desvio_padrao_ms": 27.07,
+          "p50_ms": 159.78,
+          "p95_ms": 170.61,
+          "penalidade_cache_frio": 2.57
+        },
+        "5.3_lts": {
+          "n": 10,
+          "mediana_ms": 184.8,
+          "iqr_ms": 136.27,
+          "media_ms": 194.73,
+          "desvio_padrao_ms": 79.13,
+          "p50_ms": 184.8,
+          "p95_ms": 305.98,
+          "penalidade_cache_frio": 3.1
+        },
+        "razao_medianas_cold": 1.157
+      },
+      "curso": {
+        "4.5_lts": {
+          "n": 10,
+          "mediana_ms": 132.39,
+          "iqr_ms": 59.78,
+          "media_ms": 146.3,
+          "desvio_padrao_ms": 49.29,
+          "p50_ms": 132.39,
+          "p95_ms": 224.02,
+          "penalidade_cache_frio": 2.56
+        },
+        "5.3_lts": {
+          "n": 10,
+          "mediana_ms": 132.61,
+          "iqr_ms": 23.43,
+          "media_ms": 139.08,
+          "desvio_padrao_ms": 34.71,
+          "p50_ms": 132.61,
+          "p95_ms": 199.83,
+          "penalidade_cache_frio": 2.4
+        },
+        "razao_medianas_cold": 1.002
+      },
+      "tentativa_quiz": {
+        "4.5_lts": {
+          "n": 10,
+          "mediana_ms": 191.2,
+          "iqr_ms": 51.22,
+          "media_ms": 185.34,
+          "desvio_padrao_ms": 38.62,
+          "p50_ms": 191.2,
+          "p95_ms": 237.28,
+          "penalidade_cache_frio": 2.51
+        },
+        "5.3_lts": {
+          "n": 10,
+          "mediana_ms": 194.28,
+          "iqr_ms": 61.54,
+          "media_ms": 202.37,
+          "desvio_padrao_ms": 63.75,
+          "p50_ms": 194.28,
+          "p95_ms": 305.77,
+          "penalidade_cache_frio": 2.31
+        },
+        "razao_medianas_cold": 1.016
+      }
+    }
+  },
+  "erros_http": {
+    "por_versao": {
+      "4.5_lts": {
+        "erros": 0,
+        "n": 360,
+        "proporcao": 0.0,
+        "ic95_wilson": [
+          0.0,
+          0.0106
+        ]
+      },
+      "5.3_lts": {
+        "erros": 0,
+        "n": 360,
+        "proporcao": 0.0,
+        "ic95_wilson": [
+          0.0,
+          0.0106
+        ]
+      }
+    },
+    "comparacao": {
+      "teste": "fisher_exato",
+      "p": 1.0
+    }
+  },
+  "acessibilidade": {
+    "justificativa_unidade_pareada": "No piloto S01, o pareamento em N=4 telas limitava o p-valor mínimo do Wilcoxon a 0,125. Na S02, definimos a unidade pareada como 'Regra WCAG' (nós afetados por regra entre telas), permitindo dezenas de graus de liberdade e poder estatístico para p < 0,05.",
+    "violacoes_por_tela": {
+      "login": {
+        "4.5_lts": 2,
+        "5.3_lts": 2
+      },
+      "dashboard": {
+        "4.5_lts": 4,
+        "5.3_lts": 4
+      },
+      "curso": {
+        "4.5_lts": 5,
+        "5.3_lts": 4
+      },
+      "tentativa_quiz": {
+        "4.5_lts": 4,
+        "5.3_lts": 3
+      }
+    },
+    "violacoes_por_severidade": {
+      "4.5_lts": {
+        "critical": 3,
+        "serious": 6,
+        "moderate": 6,
+        "minor": 0,
+        "indefinido": 0
+      },
+      "5.3_lts": {
+        "critical": 2,
+        "serious": 5,
+        "moderate": 6,
+        "minor": 0,
+        "indefinido": 0
+      }
+    },
+    "violacoes_por_regra": {
+      "color-contrast": {
+        "4.5_lts": 17,
+        "5.3_lts": 11
+      },
+      "label": {
+        "4.5_lts": 2,
+        "5.3_lts": 1
+      },
+      "region": {
+        "4.5_lts": 7,
+        "5.3_lts": 4
+      },
+      "heading-order": {
+        "4.5_lts": 4,
+        "5.3_lts": 3
+      },
+      "link-name": {
+        "4.5_lts": 2,
+        "5.3_lts": 1
+      },
+      "button-name": {
+        "4.5_lts": 1,
+        "5.3_lts": 1
+      },
+      "aria-roles": {
+        "4.5_lts": 1,
+        "5.3_lts": 0
+      }
+    },
+    "wilcoxon_regra_wcag": {
+      "aplicavel": true,
+      "unidade": "regra_wcag",
+      "total_regras_auditadas": 7,
+      "pares_com_diferenca": 6,
+      "p_minimo_possivel": 0.03125,
+      "estatistica_w": 0.0,
+      "p": 0.03125,
+      "direcao": "melhoria_5.3"
+    },
+    "wilcoxon_regra_por_tela": {
+      "aplicavel": true,
+      "unidade": "regra_wcag_por_tela",
+      "pares_com_diferenca": 11,
+      "p_minimo_possivel": 0.0009765625,
+      "estatistica_w": 0.0,
+      "p": 0.0009765625
+    }
+  }
+}
