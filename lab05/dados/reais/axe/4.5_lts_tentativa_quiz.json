@@ -1,0 +1,53 @@
+{
+  "versao": "4.5_lts",
+  "tela": "tentativa_quiz",
+  "rota": "/mod/quiz/attempt.php?cmid=6",
+  "total_violacoes": 4,
+  "por_impacto": {
+    "critical": 1,
+    "serious": 1,
+    "moderate": 2,
+    "minor": 0,
+    "indefinido": 0
+  },
+  "regras_aprovadas": 20,
+  "regras_incompletas": 0,
+  "violacoes": [
+    {
+      "id": "color-contrast",
+      "impacto": "serious",
+      "tags": [
+        "wcag2aa",
+        "wcag143"
+      ],
+      "nos_afetados": 4
+    },
+    {
+      "id": "region",
+      "impacto": "moderate",
+      "tags": [
+        "wcag2a",
+        "wcag131"
+      ],
+      "nos_afetados": 2
+    },
+    {
+      "id": "heading-order",
+      "impacto": "moderate",
+      "tags": [
+        "wcag2a",
+        "wcag131"
+      ],
+      "nos_afetados": 1
+    },
+    {
+      "id": "label",
+      "impacto": "critical",
+      "tags": [
+        "wcag2a",
+        "wcag131"
+      ],
+      "nos_afetados": 1
+    }
+  ]
+}

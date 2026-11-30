@@ -149,7 +149,8 @@ def test_coletar_amostras_s02_inicia_mede_descarta_e_isola_tela_publica():
     ]
 
 
-def test_coletar_amostras_s02_descarta_tentativa_quando_attempt_retorna_500():
+def test_coletar_amostras_s02_registra_500_para_m3_e_descarta_tentativa():
+    """#174: HTTP 5xx não aborta a coleta; é registrado como linha válida de erro (M3)."""
     descartadas: list[tuple[str, int]] = []
 
     def handler(request: httpx.Request) -> httpx.Response:
@@ -160,21 +161,66 @@ def test_coletar_amostras_s02_descarta_tentativa_quando_attempt_retorna_500():
                 303, headers={"location": "/mod/quiz/attempt.php?attempt=77&cmid=6"}
             )
         if request.url.path == "/mod/quiz/attempt.php":
-            return httpx.Response(500, content=b"erro")
+            return httpx.Response(500, content=b"erro interno")
         return httpx.Response(200, content=b"ok")
 
     clientes = {v: _cliente(handler) for v in cp.VERSOES}
-    with pytest.raises(cp.ErroColeta, match="status 500"):
-        cs.coletar_amostras_s02(
-            clientes,
-            clientes,
-            n_repeticoes=1,
-            dormir=lambda _s: None,
-            descartar_tentativa=lambda serv, aid: descartadas.append((serv, aid)),
-        )
+    amostras = cs.coletar_amostras_s02(
+        clientes,
+        clientes,
+        telas=[("tentativa_quiz", "/mod/quiz/attempt.php?cmid=6")],
+        n_repeticoes=1,
+        dormir=lambda _s: None,
+        descartar_tentativa=lambda serv, aid: descartadas.append((serv, aid)),
+    )
 
-    assert len(descartadas) == 1
-    assert descartadas[0][1] == 77
+    assert len(amostras) == 2
+    assert all(a["status_http"] == 500 for a in amostras)
+    assert len(descartadas) == 2
+    assert [aid for _, aid in descartadas] == [77, 77]
+
+
+def test_medir_requisicao_s02_timeout_registra_504():
+    """#174: Timeout na medição é registrado como status 504 em vez de abortar."""
+    def handler_timeout(_request: httpx.Request):
+        raise httpx.ReadTimeout("Timeout simulado")
+
+    with _cliente(handler_timeout) as cliente:
+        amostra = cs.medir_requisicao_s02(cliente, "/my/")
+    assert amostra["status_http"] == 504
+    assert amostra["ttfb_ms"] >= 0
+
+
+def test_autenticar_com_retry_s02_sucesso_com_retry():
+    tentativas = 0
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        nonlocal tentativas
+        if request.method == "GET" and request.url.path == "/login/index.php":
+            return httpx.Response(200, text='<input name="logintoken" value="tok">')
+        if request.method == "POST" and request.url.path == "/login/index.php":
+            tentativas += 1
+            if tentativas < 2:
+                return httpx.Response(200, text='<div class="loginerrormessage">Erro intermitente</div>')
+            return httpx.Response(303, headers={"location": "/my/"})
+        if request.url.path == "/my/":
+            return httpx.Response(200, text="painel do aluno")
+        return httpx.Response(200, text="ok")
+
+    with _cliente(handler) as cliente:
+        cs.autenticar_com_retry_s02(cliente, "aluno", "senha", max_tentativas=3, pausa_backoff_s=0.01)
+    assert tentativas == 2
+
+
+def test_autenticar_com_retry_s02_esgota_tentativas():
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.method == "GET":
+            return httpx.Response(200, text='<input name="logintoken" value="tok">')
+        return httpx.Response(200, text='<div class="loginerrormessage">Erro permanente</div>')
+
+    with _cliente(handler) as cliente:
+        with pytest.raises(cp.ErroColeta, match="Falha de autenticação"):
+            cs.autenticar_com_retry_s02(cliente, "aluno", "senha", max_tentativas=2, pausa_backoff_s=0.01)
 
 
 def test_resolver_alvo_s02_aplica_cmid_e_curso():
@@ -187,15 +233,18 @@ def test_resolver_alvo_s02_aplica_cmid_e_curso():
     assert dict(telas)["curso"] == "/course/view.php?id=3"
 
 
-def test_modo_simulado_s02_grava_arquivos_esperados(tmp_path, monkeypatch):
+def test_modo_simulado_s02_grava_warm_e_cold(tmp_path, monkeypatch):
     simulado = tmp_path / "reais_simulado"
     monkeypatch.setattr(cs, "DIR_DADOS_S02_SIMULADO", simulado)
 
-    assert cs.main(["--simulado", "--repeticoes", "2"]) == 0
+    assert cs.main(["--simulado", "--repeticoes", "2", "--repeticoes-cold", "2"]) == 0
     assert (simulado / cs.NOME_CSV_S02).is_file()
-    resumo = json.loads((simulado / cs.NOME_JSON_S02).read_text(encoding="utf-8"))
-    assert "tentativa_quiz" in resumo["versoes"]["4.5_lts"]
-    assert resumo["meta"]["ordem_pares"] == "contrabalanceada_abba"
+    assert (simulado / cs.NOME_CSV_COLD).is_file()
+    resumo_warm = json.loads((simulado / cs.NOME_JSON_S02).read_text(encoding="utf-8"))
+    resumo_cold = json.loads((simulado / cs.NOME_JSON_COLD).read_text(encoding="utf-8"))
+    assert "tentativa_quiz" in resumo_warm["versoes"]["4.5_lts"]
+    assert resumo_warm["meta"]["coleta"] == "warm_s02"
+    assert resumo_cold["meta"]["coleta"] == "cold_s02"
 
 
 def test_main_s02_exige_senha_no_ambiente(monkeypatch, capsys):
@@ -223,7 +272,7 @@ def _montar_ambiente_real(monkeypatch, status_attempt: int = 200):
             kwargs.pop("transport", None)
             super().__init__(transport=httpx.MockTransport(handler), **kwargs)
 
-    monkeypatch.setattr(cp.httpx, "Client", ClienteFalso)
+    monkeypatch.setattr(cs.httpx, "Client", ClienteFalso)
     monkeypatch.setattr(
         cp.subprocess,
         "run",
@@ -237,16 +286,9 @@ def _montar_ambiente_real(monkeypatch, status_attempt: int = 200):
 
 def test_main_s02_real_executa_fluxo(monkeypatch, tmp_path):
     descartadas = _montar_ambiente_real(monkeypatch, status_attempt=200)
-    assert cs.main(["--repeticoes", "1", "--saida", str(tmp_path)]) == 0
+    assert cs.main(["--repeticoes", "1", "--pular-cold", "--saida", str(tmp_path)]) == 0
     assert (tmp_path / cs.NOME_CSV_S02).is_file()
     assert len(descartadas) == 2
-
-
-def test_main_s02_real_aborta_sem_gravar_em_erro(monkeypatch, tmp_path):
-    descartadas = _montar_ambiente_real(monkeypatch, status_attempt=503)
-    assert cs.main(["--repeticoes", "1", "--saida", str(tmp_path)]) == 1
-    assert list(tmp_path.iterdir()) == []
-    assert len(descartadas) == 1
 
 
 def test_descartar_tentativa_quiz_chama_compose_exec(monkeypatch):

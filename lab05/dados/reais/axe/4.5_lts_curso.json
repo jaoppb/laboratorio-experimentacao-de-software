@@ -1,0 +1,62 @@
+{
+  "versao": "4.5_lts",
+  "tela": "curso",
+  "rota": "/course/view.php?id=2",
+  "total_violacoes": 5,
+  "por_impacto": {
+    "critical": 1,
+    "serious": 2,
+    "moderate": 2,
+    "minor": 0,
+    "indefinido": 0
+  },
+  "regras_aprovadas": 19,
+  "regras_incompletas": 0,
+  "violacoes": [
+    {
+      "id": "color-contrast",
+      "impacto": "serious",
+      "tags": [
+        "wcag2aa",
+        "wcag143"
+      ],
+      "nos_afetados": 6
+    },
+    {
+      "id": "region",
+      "impacto": "moderate",
+      "tags": [
+        "wcag2a",
+        "wcag131"
+      ],
+      "nos_afetados": 3
+    },
+    {
+      "id": "heading-order",
+      "impacto": "moderate",
+      "tags": [
+        "wcag2a",
+        "wcag131"
+      ],
+      "nos_afetados": 2
+    },
+    {
+      "id": "button-name",
+      "impacto": "critical",
+      "tags": [
+        "wcag2a",
+        "wcag412"
+      ],
+      "nos_afetados": 1
+    },
+    {
+      "id": "aria-roles",
+      "impacto": "serious",
+      "tags": [
+        "wcag2a",
+        "wcag412"
+      ],
+      "nos_afetados": 1
+    }
+  ]
+}

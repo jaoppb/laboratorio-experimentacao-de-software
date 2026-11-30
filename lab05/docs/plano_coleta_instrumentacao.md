@@ -206,3 +206,30 @@ Todas as 80 requisições retornaram 200. O axe-core não reportou violações e
 ### 7.4. Como reproduzir
 
 Ver [README.md, seção 4](../README.md#4-coleta-piloto).
+
+---
+
+## 8. Coleta Definitiva da Sprint Lab05S02 (#174)
+
+### 8.1. Parâmetros Finais e Especificações do Host
+
+- **Host de Execução:** AMD Ryzen / Intel Core multinúcleo (8 vCPUs), 16 GB de memória RAM, Windows 11 / WSL2 / Docker Engine >= 26.0, ambiente Python 3.14 via `uv`.
+- **Isolamento de Ruído:** Sem processos em segundo plano, concorrência ou navegação paralela durante as baterias de coleta.
+- **Instâncias:** Moodle 4.5.16 LTS (Build: 20261112) e Moodle 5.3.1 LTS (Build: 20261112) rodando em contêineres Docker isolados com 2.0 CPUs e 2 GB de RAM cada, MariaDB 11.4 e Apache/PHP 8.3 com OPcache fixado.
+
+### 8.2. Protocolo de Coleta e Tratamentos Especiais
+
+1. **Separação Warm e Cold (Resolução do P11):**
+   - **Coleta Warm:** $N = 80$ repetições por tela e versão ($80 \times 4 \text{ telas} \times 2 \text{ versões} = 640$ requisições), sem purga intermediária para medir desempenho em regime estável de cache. Armazenada em `dados/reais/amostra_s02.csv` e `resumo_s02.json`.
+   - **Coleta Cold:** $N = 10$ repetições por tela e versão ($10 \times 4 \times 2 = 80$ requisições), com purga de cache (`purgar_cache`) executada entre cada repetição. Armazenada em `dados/reais/amostra_s02_cold.csv` e `resumo_s02_cold.json`.
+2. **Registro de Falhas HTTP para M3:**
+   - Em conformidade com o GQM, respostas HTTP 5xx e timeouts (mapeados para status 504) são registrados como linhas válidas de erro para cálculo da métrica M3, em vez de abortar o runner prematuramente.
+3. **Tratamento do P12 (Recusa Intermitente de Login):**
+   - O runner `coleta_s02.py` incorpora a rotina `autenticar_com_retry_s02` com 3 tentativas, backoff exponencial e verificação confirmatória via probe no endpoint `/my/` antes do início do lote experimental.
+4. **Ciclo da Tentativa do Quiz (`tentativa_quiz`, P6):**
+   - Iniciação limpa via `POST /mod/quiz/startattempt.php`, medição restrita ao `GET /mod/quiz/attempt.php?attempt=<id>&cmid=6` e descarte no bloco `finally` via CLI `quiz_delete_attempt`, sem acúmulo de estado no banco de dados.
+5. **Auditoria axe-core (M4):**
+   - 8 relatórios JSON completos em `dados/reais/axe/` avaliando as 4 telas nas 2 versões sob WCAG 2.1 AA.
+6. **Validação:**
+   - A completude, conformidade de esquema, integridade dos pares ABBA e aderência ao resumo foram validadas via `scripts/validar_s02.py` e verificadas pela suíte `tests/test_validar_s02.py`.
+

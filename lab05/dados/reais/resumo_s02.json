@@ -1,0 +1,90 @@
+{
+  "meta": {
+    "origem": "real",
+    "releases_moodle": {
+      "4.5_lts": "4.5.16 (Build: 20261112)",
+      "5.3_lts": "5.3.1 (Build: 20261112)"
+    },
+    "coleta": "warm_s02",
+    "ordem_pares": "contrabalanceada_abba",
+    "gerado_em": "2026-11-30T13:26:30.523018+00:00"
+  },
+  "versoes": {
+    "4.5_lts": {
+      "login": {
+        "n": 80,
+        "mediana_ms": 14.07,
+        "iqr_ms": 4.45,
+        "media_ms": 14.57,
+        "p95_ms": 19.56,
+        "min_ms": 8.38,
+        "max_ms": 25.34
+      },
+      "dashboard": {
+        "n": 80,
+        "mediana_ms": 62.25,
+        "iqr_ms": 11.26,
+        "media_ms": 62.33,
+        "p95_ms": 75.96,
+        "min_ms": 43.4,
+        "max_ms": 90.28
+      },
+      "curso": {
+        "n": 80,
+        "mediana_ms": 51.77,
+        "iqr_ms": 11.01,
+        "media_ms": 53.95,
+        "p95_ms": 72.7,
+        "min_ms": 36.64,
+        "max_ms": 82.18
+      },
+      "tentativa_quiz": {
+        "n": 80,
+        "mediana_ms": 76.03,
+        "iqr_ms": 19.36,
+        "media_ms": 75.68,
+        "p95_ms": 95.36,
+        "min_ms": 42.04,
+        "max_ms": 125.04
+      }
+    },
+    "5.3_lts": {
+      "login": {
+        "n": 80,
+        "mediana_ms": 15.51,
+        "iqr_ms": 4.69,
+        "media_ms": 16.27,
+        "p95_ms": 23.73,
+        "min_ms": 10.41,
+        "max_ms": 25.9
+      },
+      "dashboard": {
+        "n": 80,
+        "mediana_ms": 59.56,
+        "iqr_ms": 20.58,
+        "media_ms": 61.51,
+        "p95_ms": 89.61,
+        "min_ms": 30.78,
+        "max_ms": 105.01
+      },
+      "curso": {
+        "n": 80,
+        "mediana_ms": 55.32,
+        "iqr_ms": 11.24,
+        "media_ms": 56.44,
+        "p95_ms": 71.82,
+        "min_ms": 39.44,
+        "max_ms": 89.45
+      },
+      "tentativa_quiz": {
+        "n": 80,
+        "mediana_ms": 84.13,
+        "iqr_ms": 24.05,
+        "media_ms": 84.69,
+        "p95_ms": 120.98,
+        "min_ms": 51.11,
+        "max_ms": 141.98
+      }
+    }
+  }
+}
