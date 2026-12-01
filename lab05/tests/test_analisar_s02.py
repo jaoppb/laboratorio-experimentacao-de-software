@@ -95,11 +95,14 @@ def test_analisar_acessibilidade_s02_pareamento_regra_wcag():
     assert res["violacoes_por_regra"]["color-contrast"]["5.3_lts"] == 0
 
 
-def test_analisar_s02_execucao_completa_e_saida(tmp_path):
-    """Executa a análise sobre os dados reais da S02 e confere estrutura gerada."""
-    resultado = as02.analisar_s02(cs.DIR_DADOS_S02, semente=175, n_bootstrap=1000)
+def test_analisar_s02_execucao_completa_e_saida():
+    """Executa a análise sobre os dados simulados da S02 (validação de pipeline) e confere estrutura."""
+    resultado = as02.analisar_s02(
+        cs.DIR_DADOS_S02_SIMULADO, semente=175, n_bootstrap=1000, exigir_real=False
+    )
 
     assert "meta" in resultado
+    assert resultado["meta"]["origem"] == "simulado"
     assert "desempenho_http" in resultado
     assert "m1_ttfb" in resultado["desempenho_http"]
     assert "m2_tempo_total" in resultado["desempenho_http"]
@@ -116,11 +119,29 @@ def test_analisar_s02_execucao_completa_e_saida(tmp_path):
         assert m1["5.3_lts"]["n"] == 80
 
 
+def test_analisar_s02_recusa_simulado_sem_flag(tmp_path):
+    """Garante que dados simulados são recusados quando exigir_real=True."""
+    with pytest.raises(ValueError, match="meta.origem"):
+        as02.analisar_s02(cs.DIR_DADOS_S02_SIMULADO, exigir_real=True)
+    assert as02.main(["--dir", str(cs.DIR_DADOS_S02_SIMULADO)]) == 1
+
+
 def test_main_analisar_s02_cli(tmp_path):
     saida = tmp_path / "analise_teste.json"
-    cod = as02.main(["--dir", str(cs.DIR_DADOS_S02), "--saida", str(saida), "--n-bootstrap", "500"])
+    cod = as02.main(
+        [
+            "--dir",
+            str(cs.DIR_DADOS_S02_SIMULADO),
+            "--saida",
+            str(saida),
+            "--n-bootstrap",
+            "500",
+            "--permitir-simulado",
+        ]
+    )
     assert cod == 0
     assert saida.is_file()
     carregado = json.loads(saida.read_text(encoding="utf-8"))
     assert carregado["meta"]["semente"] == 175
+    assert carregado["meta"]["origem"] == "simulado"
 

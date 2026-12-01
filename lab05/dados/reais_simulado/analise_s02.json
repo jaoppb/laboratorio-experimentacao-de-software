@@ -1,6 +1,8 @@
 {
   "meta": {
-    "fonte": "D:\\Faculdade\\LabExpSoftware\\laboratorio-experimentacao-de-software\\lab05\\dados\\reais (validado por validar_s02.py)",
+    "origem": "simulado",
+    "status": "validação de pipeline com dados simulados",
+    "fonte": "dados/reais_simulado (validação de pipeline com dados simulados, validado por validar_s02.py --permitir-simulado)",
     "alfa": 0.05,
     "n_warm_por_celula": 80,
     "n_cold_por_celula": 10,

@@ -1,16 +1,18 @@
-# Análise Estatística Completa da Sprint S02 (M1–M4)
+# Análise Estatística da Sprint S02 (M1–M4) — Validação de Pipeline com Dados Simulados
+
+> **Aviso:** Este documento registra a **validação de pipeline com dados simulados** (`dados/reais_simulado/`). Os números abaixo **não** são medições reais de Moodle em Docker nem resultados definitivos da pesquisa; a coleta real em Docker e a análise definitiva ocorrem após a execução do protocolo em `#181`.
 
 **Issue:** #175 · **Papel:** C (Análise e Impacto) · **Responsável:** Marcela Campos  
-**Versão:** 2.0 (Lab05S02, dados definitivos N = 80 warm + cold N = 10 em Moodle 4.5.16 e 5.3.1)  
-**Dados:** `dados/reais/` (Moodle 4.5.16 LTS × Moodle 5.3.1 LTS em Docker, validados por `validar_s02.py`)  
-**Código:** `scripts/analisar_s02.py` · **Saída:** `dados/reais/analise_s02.json`  
+**Versão:** 2.0 (Lab05S02, validação de pipeline com dados simulados: N = 80 warm + cold N = 10)  
+**Dados:** `dados/reais_simulado/` (dados sintéticos para validação do pipeline, validados por `validar_s02.py --permitir-simulado`)  
+**Código:** `scripts/analisar_s02.py` · **Saída:** `dados/reais_simulado/analise_s02.json`  
 **Documentos de referência:** `plano_analise.md` (#165), `plano_coleta_instrumentacao.md` (#164/#174) e `analise_piloto.md` (#167/#171)
 
 ---
 
 ## 1. Visão Geral e Escopo da Entrega
 
-A presente análise consolida os resultados quantitativos definitivos da Sprint S02 (#175) sobre o dataset validado em `dados/reais/` (#174), cobrindo:
+A presente análise exercita e valida o pipeline quantitativo da Sprint S02 (#175) sobre o dataset simulado em `dados/reais_simulado/` (validação de pipeline com dados simulados), cobrindo:
 1. **M1 (TTFB) e M2 (Tempo Total de Resposta):** Análise em regime estável de cache (`warm`, $N = 80$ repetições por tela e versão, totalizando 640 requisições), com medianas, IQR, médias, desvios-padrão, percentis (p50, p95), teste U de Mann-Whitney bicaudal, correção de Holm-Bonferroni para controle de FWER entre as 4 telas e $\Delta$ de Cliff com intervalo de confiança de 95% via bootstrap percentil (10.000 reamostras).
 2. **Impacto de Cache Frio (`cold`):** Análise da bateria dedicada com purga de cache entre repetições ($N = 10$ repetições por tela e versão, 80 requisições), calculando a penalidade de aquecimento (razão cold/warm) e comparações entre versões.
 3. **M3 (Taxa de Erros HTTP):** Estimativa da taxa de falhas HTTP (respostas 5xx e timeouts mapeados para 504) com intervalo de confiança de 95% pelo método de Wilson e comparação via Teste Exato de Fisher.
@@ -132,18 +134,18 @@ Para a S02, estabeleceu-se a **Regra WCAG** (critério de sucesso avaliado pelo 
 
 ## 7. Reprodutibilidade e Verificação
 
-Para reproduzir integralmente esta análise e validar a consistência dos dados:
+Para reproduzir integralmente esta validação de pipeline com dados simulados e verificar a consistência dos dados:
 
 ```bash
 cd lab05
-# Validação estrutural do dataset real definitivo
-python scripts/validar_s02.py --dir dados/reais --repeticoes 80
+# Validação estrutural do dataset simulado
+python scripts/validar_s02.py --dir dados/reais_simulado --repeticoes 80 --permitir-simulado
 
-# Execução da análise estatística completa
-python scripts/analisar_s02.py --dir dados/reais --saida dados/reais/analise_s02.json
+# Execução da análise estatística completa (validação de pipeline com dados simulados)
+python scripts/analisar_s02.py --dir dados/reais_simulado --saida dados/reais_simulado/analise_s02.json --permitir-simulado
 
 # Execução da suíte de testes de reprodutibilidade
 pytest tests/test_analisar_s02.py -v
 ```
 
-Todos os 7 testes unitários e de integração de `test_analisar_s02.py` passam com 100% de sucesso.
+Todos os testes unitários e de integração de `test_analisar_s02.py` exercitam o pipeline sobre `dados/reais_simulado/`.

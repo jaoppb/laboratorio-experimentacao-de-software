@@ -389,9 +389,10 @@ def analisar_s02(
     diretorio: Path = DIR_DADOS_S02,
     semente: int = SEMENTE_S02,
     n_bootstrap: int = N_BOOTSTRAP_S02,
+    exigir_real: bool = True,
 ) -> dict[str, Any]:
     """Executa a validação e a análise completa da S02."""
-    problemas = validar_diretorio_s02(diretorio, repeticoes=80, exigir_real=True)
+    problemas = validar_diretorio_s02(diretorio, repeticoes=80, exigir_real=exigir_real)
     if problemas:
         raise ValueError("Dados da S02 inválidos:\n" + "\n".join(problemas))
 
@@ -406,17 +407,22 @@ def analisar_s02(
     erros = analisar_erros_s02(amostras_warm, amostras_cold)
     acessibilidade = analisar_acessibilidade_s02(relatorios_axe)
 
+    meta: dict[str, Any] = {
+        "origem": "real" if exigir_real else "simulado",
+        "fonte": f"{diretorio} (validado por validar_s02.py)",
+        "alfa": ALFA,
+        "n_warm_por_celula": 80,
+        "n_cold_por_celula": len(amostras_cold) // (len(TELAS_S02) * len(VERSOES)) if amostras_cold else 0,
+        "semente": semente,
+        "n_bootstrap": n_bootstrap,
+        "numpy": np.__version__,
+        "scipy": scipy.__version__,
+    }
+    if not exigir_real:
+        meta["status"] = "validação de pipeline com dados simulados"
+
     return {
-        "meta": {
-            "fonte": f"{diretorio} (validado por validar_s02.py)",
-            "alfa": ALFA,
-            "n_warm_por_celula": 80,
-            "n_cold_por_celula": len(amostras_cold) // (len(TELAS_S02) * len(VERSOES)) if amostras_cold else 0,
-            "semente": semente,
-            "n_bootstrap": n_bootstrap,
-            "numpy": np.__version__,
-            "scipy": scipy.__version__,
-        },
+        "meta": meta,
         "desempenho_http": desempenho,
         "erros_http": erros,
         "acessibilidade": acessibilidade,
@@ -456,6 +462,11 @@ def construir_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("--semente", type=int, default=SEMENTE_S02)
     parser.add_argument("--n-bootstrap", type=int, default=N_BOOTSTRAP_S02)
+    parser.add_argument(
+        "--permitir-simulado",
+        action="store_true",
+        help="Permite analisar dados simulados (validação de pipeline)",
+    )
     return parser
 
 
@@ -463,7 +474,10 @@ def main(argv: list[str] | None = None) -> int:
     args = construir_parser().parse_args(argv)
     try:
         resultado = analisar_s02(
-            diretorio=args.dir, semente=args.semente, n_bootstrap=args.n_bootstrap
+            diretorio=args.dir,
+            semente=args.semente,
+            n_bootstrap=args.n_bootstrap,
+            exigir_real=not args.permitir_simulado,
         )
     except ValueError as erro:
         print(erro, file=sys.stderr)
