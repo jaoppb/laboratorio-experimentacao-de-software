@@ -14,7 +14,7 @@
 
 A presente análise exercita e valida o pipeline quantitativo da Sprint S02 (#175) sobre o dataset simulado em `dados/reais_simulado/` (validação de pipeline com dados simulados), cobrindo:
 1. **M1 (TTFB) e M2 (Tempo Total de Resposta):** Análise em regime estável de cache (`warm`, $N = 80$ repetições por tela e versão, totalizando 640 requisições), com medianas, IQR, médias, desvios-padrão, percentis (p50, p95), teste U de Mann-Whitney bicaudal, correção de Holm-Bonferroni para controle de FWER entre as 4 telas e $\Delta$ de Cliff com intervalo de confiança de 95% via bootstrap percentil (10.000 reamostras).
-2. **Impacto de Cache Frio (`cold`):** Análise da bateria dedicada com purga de cache entre repetições ($N = 10$ repetições por tela e versão, 80 requisições), calculando a penalidade de aquecimento (razão cold/warm) e comparações entre versões.
+2. **Impacto de Cache Frio (`cold`):** Análise da bateria dedicada com purga de cache antes de cada requisição ($N = 10$ repetições por tela e versão, 80 requisições), calculando a penalidade de aquecimento (razão cold/warm) e comparações entre versões.
 3. **M3 (Taxa de Erros HTTP):** Estimativa da taxa de falhas HTTP (respostas 5xx e timeouts mapeados para 504) com intervalo de confiança de 95% pelo método de Wilson e comparação via Teste Exato de Fisher.
 4. **M4 (Qualidade e Acessibilidade WCAG 2.1 AA):** Resolução do limite de poder estatístico apontado no piloto da S01 através da definição da **Regra WCAG** como unidade pareada, distribuição por severidade ordinal e aplicação do teste pareado de postos sinalizados de Wilcoxon.
 
@@ -146,4 +146,4 @@ python scripts/analisar_s02.py --dir dados/reais_simulado --saida dados/reais_si
 pytest tests/test_analisar_s02.py -v
 ```
 
-Os 3 testes de integração em `tests/test_analisar_s02.py` exercitam o pipeline sobre `dados/reais_simulado/` (e uma fixture temporária em `tmp_path` para o caminho real padrão), enquanto os demais testes unitários usam fixtures em memória.
+Em `tests/test_analisar_s02.py`, 4 testes de integração exercitam o pipeline (3 sobre `dados/reais_simulado/` e 1 sobre uma fixture temporária em `tmp_path` para o caminho real padrão), enquanto os outros 5 testes unitários usam fixtures em memória.

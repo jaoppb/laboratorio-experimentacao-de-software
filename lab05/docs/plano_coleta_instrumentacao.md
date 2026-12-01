@@ -131,9 +131,7 @@ lab05/
 │   ├── plano_coleta_instrumentacao.md   # [Marcela, #164/#166/#171/#172] Ambiente, roteiro, ética e piloto
 │   ├── plano_analise.md                 # [Marcela, #165] Métricas, testes, poder e impacto
 │   ├── analise_piloto.md                # [Marcela, #167] Pipeline e suficiência da amostra
-│   └── relatorio_s01.md                 # [Marcela, #167/#172] Índice e estado das entregas da S01
-├── docs/
-│   ├── analise_piloto.md                # [#167/#171] Análise do piloto
+│   ├── relatorio_s01.md                 # [Marcela, #167/#172] Índice e estado das entregas da S01
 │   └── analise_s02.md                   # [#175/#180] Validação do pipeline S02 com dados simulados
 ├── scripts/
 │   ├── coleta_piloto.py                 # [Marcela, #164/#166] Medição HTTP/TTFB do piloto (real e --simulado)
