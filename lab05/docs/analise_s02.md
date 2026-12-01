@@ -43,10 +43,8 @@ A presente análise exercita e valida o pipeline quantitativo da Sprint S02 (#17
 | **curso** | 51,77 ms (11,01) | 55,32 ms (11,24) | **1,069 (+6,9%)** | 0,172 [-0,006; 0,348] | 0,0601 | **0,1201** | Pequeno (sem significância após Holm) |
 | **tentativa_quiz** | 76,03 ms (19,36) | 84,13 ms (24,05) | **1,107 (+10,7%)** | 0,307 [0,135; 0,473] | 0,0008 | **0,0032** | Pequeno (5.3 mais lenta) |
 
-#### Interpretação de M1:
-- Nas telas **login** ($p_{\text{adj}} = 0,0093$) e **tentativa_quiz** ($p_{\text{adj}} = 0,0032$), o Moodle 5.3 LTS apresentou aumento estatisticamente significativo no TTFB em relação ao Moodle 4.5 LTS, com acréscimo de aproximadamente **+10,2%** e **+10,7%** na mediana. O tamanho do efeito ($\Delta$ de Cliff de 0,271 e 0,307) é classificado como pequeno segundo Romano et al., com os intervalos de confiança de 95% estritamente acima de zero.
-- No **dashboard**, a versão 5.3 foi marginalmente mais rápida em mediana (-4,3%), porém a diferença não atinge significância estatística ($p_{\text{adj}} = 0,2192$) e o efeito é classificado como desprezível ($\Delta = -0,113$, IC 95% cruzando o zero).
-- Na tela de **curso**, observou-se uma ligeira degradação (+6,9% na mediana), contudo o p-valor corrigido por Holm ($p_{\text{adj}} = 0,1201$) não rejeita a hipótese nula com $\alpha = 0,05$.
+#### Observação de Validação do Pipeline (M1):
+- Nos dados simulados (`dados/reais_simulado/`), o pipeline calculou medianas, IQR, teste U de Mann-Whitney, correção de Holm-Bonferroni e $\Delta$ de Cliff com IC 95% bootstrap para as 4 telas: nos grupos sintéticos, `login` ($p_{\text{adj}} = 0,0093$, $\Delta = 0,271$) e `tentativa_quiz` ($p_{\text{adj}} = 0,0032$, $\Delta = 0,307$) resultaram em diferenças classificadas como pequenas, enquanto `dashboard` ($p_{\text{adj}} = 0,2192$) e `curso` ($p_{\text{adj}} = 0,1201$) não rejeitaram $H_0$. Por se tratarem de amostras geradas artificialmente, esses valores validam o cálculo estatístico e **não** representam comportamento real do Moodle.
 
 ### 3.2. M2: Tempo Total de Resposta
 
@@ -57,11 +55,11 @@ A presente análise exercita e valida o pipeline quantitativo da Sprint S02 (#17
 | **curso** | 83,30 ms (16,44) | 87,45 ms (17,39) | 1,050 (+5,0%) | 0,184 [0,006; 0,356] | 0,0450 | 0,1349 |
 | **tentativa_quiz** | 106,66 ms (22,83) | 112,69 ms (22,39) | 1,057 (+5,7%) | 0,253 [0,083; 0,422] | 0,0058 | **0,0232** |
 
-O tempo total de carregamento corrobora o padrão do TTFB: a tela mais complexa e interativa (**tentativa_quiz**) registra aumento significativo de tempo total no Moodle 5.3 ($p_{\text{adj}} = 0,0232$, $\Delta = 0,253$).
+Nos dados simulados, apenas a célula sintética `tentativa_quiz` apresentou $p_{\text{adj}} < 0,05$ ($p_{\text{adj}} = 0,0232$, $\Delta = 0,253$), demonstrando a consistência da saída do pipeline entre M1 e M2.
 
 ---
 
-## 4. Desempenho sob Cache Frio (`cold`, N = 10 por célula)
+## 4. Desempenho sob Cache Frio (`cold`, N = 10 por célula — Dados Simulados)
 
 | Tela | Mediana 4.5 Cold | Mediana 5.3 Cold | Penalidade 4.5 (Cold/Warm) | Penalidade 5.3 (Cold/Warm) | Razão Cold (5.3/4.5) |
 |---|---|---|---|---|---|
@@ -70,31 +68,31 @@ O tempo total de carregamento corrobora o padrão do TTFB: a tela mais complexa 
 | **curso** | 132,39 ms | 132,61 ms | 2,56× | 2,40× | 1,002 |
 | **tentativa_quiz** | 191,20 ms | 194,28 ms | 2,51× | 2,31× | 1,016 |
 
-#### Observações sobre Cache:
-1. **Penalidade de Frio:** Em ambas as versões, a ausência de cache eleva o tempo de servidor em torno de **2,3× a 3,1×** em comparação ao regime estável (warm).
-2. **Comportamento no Primeiro Acesso:** A compilação e carregamento de assets dinâmicos no Moodle 5.3 mostrou-se mais eficiente no login frio (26,73 ms vs 36,34 ms, razão 0,736), enquanto em páginas ricas em blocos como o dashboard a compilação a quente do Moodle 5.3 demandou maior processamento inicial (penalidade de 3,10× vs 2,57×).
+#### Observações de Validação do Pipeline (`cold`):
+1. **Cálculo da Penalidade de Frio:** O pipeline calculou corretamente a razão `cold/warm` entre os dois arquivos CSV (`amostra_s02_cold.csv` e `amostra_s02.csv`), produzindo fatores entre **1,72× e 3,10×** nos dados simulados.
+2. **Separação de Regimes:** Os scripts processam e reportam as métricas `cold` em bloco próprio (`cold_ttfb`), sem contaminar as medianas `warm` da seção 3.
 
 ---
 
-## 5. M3: Taxa de Erros HTTP (Falhas 5xx e Timeouts)
+## 5. M3: Taxa de Erros HTTP (Falhas 5xx e Timeouts — Dados Simulados)
 
-- **Total de requisições avaliadas por versão:** 360 requisições (320 warm + 40 cold).
+- **Total de requisições avaliadas por grupo simulado:** 360 requisições (320 warm + 40 cold).
 - **Respostas de erro registradas (status >= 500 ou timeouts 504):**
-  - Moodle 4.5 LTS: $0 / 360 = 0,00\%$ (IC 95% de Wilson: $[0,00\%; 1,06\%]$).
-  - Moodle 5.3 LTS: $0 / 360 = 0,00\%$ (IC 95% de Wilson: $[0,00\%; 1,06\%]$).
+  - Grupo simulado `4.5_lts`: $0 / 360 = 0,00\%$ (IC 95% de Wilson: $[0,00\%; 1,06\%]$).
+  - Grupo simulado `5.3_lts`: $0 / 360 = 0,00\%$ (IC 95% de Wilson: $[0,00\%; 1,06\%]$).
 - **Comparação Estatística:** Teste Exato de Fisher: $p = 1,000$.
 
-Ambas as versões operaram com extrema estabilidade e resiliência nas condições do experimento sob 1 requisição por segundo, descartando qualquer regressão de disponibilidade ou falha estrutural de runtime.
+Como o dataset simulado foi gerado com `taxa_erro_5xx=0.0` (todas as amostras sintéticas com `status_http = 200`), este resultado apenas exercita o cálculo do IC de Wilson e do Teste Exato de Fisher em cenário sem falhas, não permitindo inferência sobre estabilidade ou regressão de runtime em produção.
 
 ---
 
-## 6. M4: Acessibilidade WCAG 2.1 AA (axe-core)
+## 6. M4: Acessibilidade WCAG 2.1 AA (axe-core — Dados Simulados)
 
 ### 6.1. Resolução do Limite de Poder Estatístico (#175)
 
 No piloto S01, o pareamento das $N=4$ telas impunha uma restrição combinatória severa: com 4 observações, a menor probabilidade bicaudal teórica no teste de Wilcoxon é $2 \times (1/2)^4 = 2/16 = 0,125$, tornando matematicamente impossível rejeitar $H_0$ a um nível de significância de 5%.
 
-Para a S02, estabeleceu-se a **Regra WCAG** (critério de sucesso avaliado pelo axe-core) como a unidade pareada fundamental. Como o motor axe-core avalia 24 regras base nas 4 telas, o número de pares discordantes atinge os graus de liberdade necessários para detectar diferenças estatisticamente significativas.
+Para a S02, estabeleceu-se a **Regra WCAG** (critério de sucesso avaliado pelo `axe-core` sob as tags WCAG 2.0/2.1 A e AA configuradas em `scripts/auditoria_axe.py`) como a unidade pareada fundamental. O módulo `analisar_s02.py` pareia todas as regras com violações registradas nos relatórios (`total_regras_auditadas = 7` nas fixtures simuladas), fornecendo os graus de liberdade necessários para o teste de Wilcoxon.
 
 ### 6.2. Violações por Regra WCAG e Tela
 
@@ -121,13 +119,13 @@ Para a S02, estabeleceu-se a **Regra WCAG** (critério de sucesso avaliado pelo 
 ### 6.4. Teste Não Paramétrico de Wilcoxon Pareado
 
 - **Unidade Pareada: Regra WCAG**
-  - Pares avaliados com diferença não nula: $N_{\text{pares}} = 6$
+  - Pares avaliados com diferença não nula nas fixtures simuladas: $N_{\text{pares}} = 6$
   - Menor p-valor possível com 6 pares: $2 / 2^6 = 0,03125$
   - Estatística do teste: $W = 0,0$
   - **p-valor bicaudal:** $p = 0,03125$ ($p < 0,05$)
-  - **Conclusão:** Há evidência estatística suficiente de que o Moodle 5.3 LTS promoveu uma **melhoria significativa na conformidade com as diretrizes WCAG 2.1 AA** em relação ao 4.5 LTS.
+  - **Observação de validação:** Nas fixtures simuladas, o pareamento por regra WCAG produziu $N_{\text{pares}} = 6$ pares não nulos e permitiu ao pipeline executar o teste de Wilcoxon com $p < 0,05$ (sem implicar conclusão real sobre acessibilidade entre versões).
 - **Unidade Pareada Secundária: Regra WCAG $\times$ Tela**
-  - Pares com diferença: $N_{\text{pares}} = 11$
+  - Pares com diferença nas fixtures simuladas: $N_{\text{pares}} = 11$
   - Estatística $W = 0,0$, **p-valor:** $p = 0,00098$ ($p < 0,001$).
 
 ---
@@ -148,4 +146,4 @@ python scripts/analisar_s02.py --dir dados/reais_simulado --saida dados/reais_si
 pytest tests/test_analisar_s02.py -v
 ```
 
-Todos os testes unitários e de integração de `test_analisar_s02.py` exercitam o pipeline sobre `dados/reais_simulado/`.
+Os 3 testes de integração em `tests/test_analisar_s02.py` exercitam o pipeline sobre `dados/reais_simulado/` (e uma fixture temporária em `tmp_path` para o caminho real padrão), enquanto os demais testes unitários usam fixtures em memória.

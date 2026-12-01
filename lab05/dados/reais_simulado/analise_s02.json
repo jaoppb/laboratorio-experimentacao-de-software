@@ -1,15 +1,15 @@
 {
   "meta": {
     "origem": "simulado",
-    "status": "validação de pipeline com dados simulados",
-    "fonte": "dados/reais_simulado (validação de pipeline com dados simulados, validado por validar_s02.py --permitir-simulado)",
+    "fonte": "dados/reais_simulado (validado por validar_s02.py)",
     "alfa": 0.05,
     "n_warm_por_celula": 80,
     "n_cold_por_celula": 10,
     "semente": 175,
     "n_bootstrap": 10000,
     "numpy": "2.5.5",
-    "scipy": "1.18.1"
+    "scipy": "1.18.1",
+    "status": "validação de pipeline com dados simulados"
   },
   "desempenho_http": {
     "m1_ttfb": {

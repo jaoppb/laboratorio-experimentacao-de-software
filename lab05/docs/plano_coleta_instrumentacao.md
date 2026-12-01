@@ -132,19 +132,24 @@ lab05/
 │   ├── plano_analise.md                 # [Marcela, #165] Métricas, testes, poder e impacto
 │   ├── analise_piloto.md                # [Marcela, #167] Pipeline e suficiência da amostra
 │   └── relatorio_s01.md                 # [Marcela, #167/#172] Índice e estado das entregas da S01
+├── docs/
+│   ├── analise_piloto.md                # [#167/#171] Análise do piloto
+│   └── analise_s02.md                   # [#175/#180] Validação do pipeline S02 com dados simulados
 ├── scripts/
 │   ├── coleta_piloto.py                 # [Marcela, #164/#166] Medição HTTP/TTFB do piloto (real e --simulado)
 │   ├── coleta_s02.py                    # [#172] Medição HTTP/TTFB da S02 com tentativa_quiz (real e --simulado)
 │   ├── auditoria_axe.py                 # [#166/#172] Auditoria axe-core (piloto e --s02)
 │   ├── validar_piloto.py                # [#166] Validador dos dados do piloto
 │   ├── validar_s02.py                   # [#172] Validador dos dados da S02
-│   └── analisar_piloto.py               # [#167] Análise do piloto
+│   ├── analisar_piloto.py               # [#167] Análise do piloto
+│   └── analisar_s02.py                  # [#175] Análise estatística da S02
 ├── docker/                              # [#166/#172] Compose, instalação e dados sintéticos do Moodle
 ├── tests/                               # [#166/#167/#172] Testes dos scripts
 ├── pyproject.toml                       # [#166] Dependências dos scripts
 ├── dados/
 │   ├── piloto/                          # Dados reais do piloto (CSV, JSON e axe/)
-│   └── reais/                           # Dados consolidados da coleta (Sprint S02, a criar)
+│   ├── reais_simulado/                  # Dados simulados da S02 para validação de pipeline (#180)
+│   └── reais/                           # Dados consolidados da coleta real (Sprint S02, a gerar em #181)
 ├── enunciado.md                         # Enunciado oficial da disciplina
 └── README.md                            # Guia central do Lab05 e instruções de reprodução
 ```
@@ -222,11 +227,11 @@ Ver [README.md, seção 4](../README.md#4-coleta-piloto).
 
 1. **Separação Warm e Cold (Resolução do P11):**
    - **Coleta Warm:** $N = 80$ repetições por tela e versão ($80 \times 4 \text{ telas} \times 2 \text{ versões} = 640$ requisições), sem purga intermediária para medir desempenho em regime estável de cache. Destino da coleta real: `dados/reais/amostra_s02.csv` e `resumo_s02.json` (dados simulados de validação de pipeline ficam em `dados/reais_simulado/`).
-   - **Coleta Cold:** $N = 10$ repetições por tela e versão ($10 \times 4 \times 2 = 80$ requisições), com purga de cache (`purgar_cache`) executada entre cada repetição. Destino da coleta real: `dados/reais/amostra_s02_cold.csv` e `resumo_s02_cold.json`.
+   - **Coleta Cold:** $N = 10$ repetições por tela e versão ($10 \times 4 \times 2 = 80$ requisições), com purga de cache (`purgar_cache`) executada antes de cada requisição. Destino da coleta real: `dados/reais/amostra_s02_cold.csv` e `resumo_s02_cold.json`.
 2. **Registro de Falhas HTTP para M3:**
    - Em conformidade com o GQM, respostas HTTP 5xx e timeouts (mapeados para status 504) são registrados como linhas válidas de erro para cálculo da métrica M3, em vez de abortar o runner prematuramente.
 3. **Tratamento do P12 (Recusa Intermitente de Login):**
-   - O runner `coleta_s02.py` incorpora a rotina `autenticar_com_retry_s02` com 3 tentativas, backoff exponencial e verificação confirmatória via probe no endpoint `/my/` antes do início do lote experimental.
+   - O runner `coleta_s02.py` incorpora a rotina `autenticar_com_retry_s02` com 3 tentativas, backoff linear (`pausa_backoff_s * tentativa`) e verificação confirmatória via probe no endpoint `/my/` antes do início do lote experimental.
 4. **Ciclo da Tentativa do Quiz (`tentativa_quiz`, P6):**
    - Iniciação limpa via `POST /mod/quiz/startattempt.php`, medição restrita ao `GET /mod/quiz/attempt.php?attempt=<id>&cmid=6` e descarte no bloco `finally` via CLI `quiz_delete_attempt`, sem acúmulo de estado no banco de dados.
 5. **Auditoria axe-core (M4):**
