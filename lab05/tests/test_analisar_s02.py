@@ -9,6 +9,7 @@ import numpy as np
 import pytest
 
 import analisar_s02 as as02
+import coleta_piloto as cp
 import coleta_s02 as cs
 
 
@@ -95,11 +96,53 @@ def test_analisar_acessibilidade_s02_pareamento_regra_wcag():
     assert res["violacoes_por_regra"]["color-contrast"]["5.3_lts"] == 0
 
 
-def test_analisar_s02_execucao_completa_e_saida(tmp_path):
-    """Executa a análise sobre os dados reais da S02 e confere estrutura gerada."""
-    resultado = as02.analisar_s02(cs.DIR_DADOS_S02, semente=175, n_bootstrap=1000)
+def _criar_dataset_real_tmp(tmp_path: Path) -> Path:
+    amostras = cs.coletar_amostras_simuladas_s02(n_repeticoes=80, semente=175)
+    meta = {"origem": "real", "releases_moodle": {"4.5_lts": "4.5.16", "5.3_lts": "5.3.1"}}
+    cp.salvar_dados_piloto(
+        amostras,
+        tmp_path,
+        meta=meta,
+        telas=cs.TELAS_S02,
+        nome_csv=cs.NOME_CSV_S02,
+        nome_json=cs.NOME_JSON_S02,
+    )
+    destino_axe = tmp_path / "axe"
+    destino_axe.mkdir(exist_ok=True)
+    for versao in cp.VERSOES:
+        for tela, rota in cs.TELAS_S02:
+            (destino_axe / f"{versao}_{tela}.json").write_text(
+                json.dumps(
+                    {
+                        "versao": versao,
+                        "tela": tela,
+                        "rota": rota,
+                        "total_violacoes": 0,
+                        "por_impacto": {
+                            "critical": 0,
+                            "serious": 0,
+                            "moderate": 0,
+                            "minor": 0,
+                            "indefinido": 0,
+                        },
+                        "regras_aprovadas": 22,
+                        "violacoes": [],
+                    }
+                ),
+                encoding="utf-8",
+            )
+    return tmp_path
+
+
+def test_analisar_s02_execucao_completa_e_saida():
+    """Executa a análise sobre os dados simulados da S02 (validação de pipeline) e confere estrutura."""
+    resultado = as02.analisar_s02(
+        cs.DIR_DADOS_S02_SIMULADO, semente=175, n_bootstrap=1000, exigir_real=False
+    )
 
     assert "meta" in resultado
+    assert resultado["meta"]["origem"] == "simulado"
+    assert resultado["meta"]["status"] == "validação de pipeline com dados simulados"
     assert "desempenho_http" in resultado
     assert "m1_ttfb" in resultado["desempenho_http"]
     assert "m2_tempo_total" in resultado["desempenho_http"]
@@ -116,11 +159,44 @@ def test_analisar_s02_execucao_completa_e_saida(tmp_path):
         assert m1["5.3_lts"]["n"] == 80
 
 
+def test_analisar_s02_aceita_dados_reais_por_padrao(tmp_path):
+    """Garante que o caminho padrão (exigir_real=True) aceita dados reais sem --permitir-simulado."""
+    dados_reais = _criar_dataset_real_tmp(tmp_path)
+    resultado = as02.analisar_s02(dados_reais, semente=175, n_bootstrap=100)
+    assert resultado["meta"]["origem"] == "real"
+    assert "status" not in resultado["meta"]
+
+    saida = tmp_path / "analise_real.json"
+    cod = as02.main(["--dir", str(dados_reais), "--saida", str(saida), "--n-bootstrap", "100"])
+    assert cod == 0
+    carregado = json.loads(saida.read_text(encoding="utf-8"))
+    assert carregado["meta"]["origem"] == "real"
+    assert "status" not in carregado["meta"]
+
+
+def test_analisar_s02_recusa_simulado_sem_flag():
+    """Garante que dados simulados são recusados por padrão (exigir_real=True)."""
+    with pytest.raises(ValueError, match="meta.origem"):
+        as02.analisar_s02(cs.DIR_DADOS_S02_SIMULADO)
+    assert as02.main(["--dir", str(cs.DIR_DADOS_S02_SIMULADO)]) == 1
+
+
 def test_main_analisar_s02_cli(tmp_path):
     saida = tmp_path / "analise_teste.json"
-    cod = as02.main(["--dir", str(cs.DIR_DADOS_S02), "--saida", str(saida), "--n-bootstrap", "500"])
+    cod = as02.main(
+        [
+            "--dir",
+            str(cs.DIR_DADOS_S02_SIMULADO),
+            "--saida",
+            str(saida),
+            "--n-bootstrap",
+            "500",
+            "--permitir-simulado",
+        ]
+    )
     assert cod == 0
     assert saida.is_file()
     carregado = json.loads(saida.read_text(encoding="utf-8"))
     assert carregado["meta"]["semente"] == 175
+    assert carregado["meta"]["origem"] == "simulado"
 
