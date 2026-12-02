@@ -18,6 +18,9 @@ axe = [
 dev = [
     "pytest>=8.0.0",
 ]
+graficos = [
+    "matplotlib>=3.8",
+]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
