@@ -1,0 +1,35 @@
+{
+  "versao": "5.3_lts",
+  "tela": "tentativa_quiz",
+  "rota": "/mod/quiz/attempt.php?cmid=6",
+  "total_violacoes": 2,
+  "por_impacto": {
+    "critical": 0,
+    "serious": 2,
+    "moderate": 0,
+    "minor": 0,
+    "indefinido": 0
+  },
+  "regras_aprovadas": 33,
+  "regras_incompletas": 1,
+  "violacoes": [
+    {
+      "id": "aria-hidden-focus",
+      "impacto": "serious",
+      "tags": [
+        "wcag2a",
+        "wcag412"
+      ],
+      "nos_afetados": 5
+    },
+    {
+      "id": "label-content-name-mismatch",
+      "impacto": "serious",
+      "tags": [
+        "wcag21a",
+        "wcag253"
+      ],
+      "nos_afetados": 6
+    }
+  ]
+}
