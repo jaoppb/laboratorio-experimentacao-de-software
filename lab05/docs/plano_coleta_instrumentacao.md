@@ -1,7 +1,7 @@
 # Plano de Coleta e Instrumentação: Moodle 4.5 LTS × 5.3 LTS
 
-**Issue:** #164 (revisada no #166, #171 e #172) · **Papel:** B (Instrumentação e Operação) · **Responsável:** Marcela Campos  
-**Versão:** 1.3 (Lab05S01/S02, revisada após #166, #171 e #172) · **Data:** 25/11/2026  
+**Issue:** #164 (revisada no #166, #171, #172, #174 e #181) · **Papel:** B (Instrumentação e Operação) · **Responsável:** Marcela Campos  
+**Versão:** 1.4 (Lab05S01/S02, atualizada após coleta real #181) · **Data:** 02/12/2026  
 **Software:** Moodle (LMS open source em operação em produção)  
 **Documentos de referência:** `escolha_software.md` (#162) e `planejamento_pesquisa.md` (#163)
 
@@ -128,7 +128,7 @@ lab05/
 ├── docs/
 │   ├── escolha_software.md              # [Gabriel, #162] Evidências dos 3 critérios
 │   ├── planejamento_pesquisa.md         # [Gabriel, #163] GQM, hipóteses, 7 categorias
-│   ├── plano_coleta_instrumentacao.md   # [Marcela, #164/#166/#171/#172] Ambiente, roteiro, ética e piloto
+│   ├── plano_coleta_instrumentacao.md   # [Marcela, #164/#166/#171/#172/#174/#181] Ambiente, roteiro, ética e coletas
 │   ├── plano_analise.md                 # [Marcela, #165] Métricas, testes, poder e impacto
 │   ├── analise_piloto.md                # [Marcela, #167] Pipeline e suficiência da amostra
 │   ├── relatorio_s01.md                 # [Marcela, #167/#172] Índice e estado das entregas da S01
@@ -147,7 +147,7 @@ lab05/
 ├── dados/
 │   ├── piloto/                          # Dados reais do piloto (CSV, JSON e axe/)
 │   ├── reais_simulado/                  # Dados simulados da S02 para validação de pipeline (#180)
-│   └── reais/                           # Dados consolidados da coleta real (Sprint S02, a gerar em #181)
+│   └── reais/                           # Dados consolidados da coleta real (Sprint S02, #181)
 ├── enunciado.md                         # Enunciado oficial da disciplina
 └── README.md                            # Guia central do Lab05 e instruções de reprodução
 ```
@@ -240,8 +240,8 @@ Ver [README.md, seção 4](../README.md#4-coleta-piloto).
 
 ### 8.3. Resultado da Execução Real (#181)
 
-- **Desempenho (`coleta_s02.py`):** 640 requisições `warm` ($N = 80$ por tela e versão) em `dados/reais/amostra_s02.csv` / `resumo_s02.json` e 80 requisições `cold` ($N = 10$ por tela e versão, com purga de cache entre repetições) em `dados/reais/amostra_s02_cold.csv` / `resumo_s02_cold.json`. Todas as 720 requisições retornaram HTTP 200 (0 erros 5xx/timeout).
-- **Verificação do P12:** A rotina `autenticar_com_retry_s02` (com probe em `/my/`) autenticou o estudante `aluno_teste_1` nas duas instâncias sem recorrência da recusa intermitente de login, tanto em `coleta_s02.py` quanto em `auditoria_axe.py --s02`.
+- **Desempenho (`coleta_s02.py`):** 640 requisições `warm` ($N = 80$ por tela e versão) em `dados/reais/amostra_s02.csv` / `resumo_s02.json` e 80 requisições `cold` ($N = 10$ por tela e versão, com purga de cache antes de cada requisição) em `dados/reais/amostra_s02_cold.csv` / `resumo_s02_cold.json`. Todas as 720 requisições retornaram HTTP 200 (0 erros 5xx/timeout).
+- **Verificação do P12:** Em `coleta_s02.py`, a rotina `autenticar_com_retry_s02` (com probe em `/my/`) autenticou o estudante `aluno_teste_1` nas duas instâncias sem recorrência da recusa intermitente de login; `auditoria_axe.py --s02` também autenticou via `_entrar()` (Playwright) sem recorrência do P12.
 - **Acessibilidade (`auditoria_axe.py --s02`):** 8 relatórios reais do `axe-core` gravados em `dados/reais/axe/`: 0 violações em `login`, `dashboard` e `curso` em ambas as versões, e 2 violações detectadas em `tentativa_quiz` tanto no Moodle 4.5.16 quanto no 5.3.1.
-- **Validação:** `scripts/validar_s02.py --dir lab05/dados/reais --repeticoes 80 --repeticoes-cold 10` aprovado com `meta.origem = real` e suíte `pytest` integralmente aprovada.
+- **Validação:** `scripts/validar_s02.py --dir dados/reais --repeticoes 80 --repeticoes-cold 10` (executado a partir de `lab05/`) aprovado com `meta.origem = real` e suíte `pytest` integralmente aprovada.
 
