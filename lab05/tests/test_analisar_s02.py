@@ -200,3 +200,52 @@ def test_main_analisar_s02_cli(tmp_path):
     assert carregado["meta"]["semente"] == 175
     assert carregado["meta"]["origem"] == "simulado"
 
+
+
+def test_sensibilidade_sem_primeira_repeticao_remove_repeticao_1():
+    """#182: a análise de sensibilidade usa 79 de 80 repetições por célula."""
+    amostras = as02.ler_amostras_s02(cs.DIR_DADOS_S02_SIMULADO / cs.NOME_CSV_S02)
+    res = as02.analisar_sensibilidade_sem_primeira_repeticao(amostras, n_bootstrap=100)
+    for tela, _ in cs.TELAS_S02:
+        assert res[tela]["4.5_lts"]["n"] == 79
+        assert res[tela]["5.3_lts"]["n"] == 79
+        assert "p_holm" in res[tela]["mann_whitney"]
+
+
+def test_wilcoxon_nao_aplicavel_quando_todas_as_diferencas_sao_zero():
+    """#182: com violações idênticas nas duas versões, M4 é descritivo (sem teste)."""
+    vazio = {
+        "total_violacoes": 0,
+        "por_impacto": {"critical": 0, "serious": 0, "moderate": 0, "minor": 0, "indefinido": 0},
+        "violacoes": [],
+    }
+    igual = {
+        "total_violacoes": 1,
+        "por_impacto": {"critical": 0, "serious": 1, "moderate": 0, "minor": 0, "indefinido": 0},
+        "violacoes": [{"id": "aria-hidden-focus", "nos_afetados": 5, "impacto": "serious"}],
+    }
+    relatorios = {}
+    for versao in ("4.5_lts", "5.3_lts"):
+        for tela, _ in cs.TELAS_S02:
+            relatorios[(versao, tela)] = igual if tela == "tentativa_quiz" else vazio
+    res = as02.analisar_acessibilidade_s02(relatorios)
+    assert res["wilcoxon_regra_wcag"]["aplicavel"] is False
+    assert res["wilcoxon_regra_por_tela"]["aplicavel"] is False
+
+
+def test_analise_real_versionada_coincide_com_recalculo():
+    """#182: analise_s02.json em dados/reais/ bate com o recálculo sobre o CSV real."""
+    caminho = cs.DIR_DADOS_S02 / "analise_s02.json"
+    versionado = json.loads(caminho.read_text(encoding="utf-8"))
+    assert versionado["meta"]["origem"] == "real"
+    recalculado = as02.analisar_s02(cs.DIR_DADOS_S02, semente=175, n_bootstrap=100)
+    for tela, _ in cs.TELAS_S02:
+        a = versionado["desempenho_http"]["m1_ttfb"][tela]
+        b = recalculado["desempenho_http"]["m1_ttfb"][tela]
+        for versao in ("4.5_lts", "5.3_lts"):
+            assert a[versao] == b[versao]
+        assert a["mann_whitney"] == b["mann_whitney"]
+        assert a["delta_cliff"]["d"] == b["delta_cliff"]["d"]
+    assert versionado["acessibilidade"]["violacoes_por_regra"] == (
+        recalculado["acessibilidade"]["violacoes_por_regra"]
+    )

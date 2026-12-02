@@ -278,9 +278,9 @@ def analisar_acessibilidade_s02(
     Justificativa metodológica (#175):
     No piloto, com 4 telas pareadas, o Wilcoxon tinha p mínimo de 2/2^4 = 0,125 (> 0,05).
     Ao adotar a 'Regra WCAG' (ou 'Regra WCAG × Tela') como unidade pareada, cada regra
-    auditada pelo axe-core tem sua contagem de nós afetados/violações comparada entre
-    4.5 e 5.3, fornecendo graus de liberdade e poder estatístico suficientes para
-    alcançar p < 0,05.
+    com violação no axe-core tem a contagem de nós afetados comparada entre 4.5 e 5.3.
+    O teste só é aplicável (e só tem poder) se houver regras com diferença não nula;
+    com todas as diferenças iguais a zero, o resultado é descritivo.
     """
     por_tela = {
         tela: {versao: relatorios[(versao, tela)]["total_violacoes"] for versao in VERSOES}
@@ -372,8 +372,11 @@ def analisar_acessibilidade_s02(
     return {
         "justificativa_unidade_pareada": (
             "No piloto S01, o pareamento em N=4 telas limitava o p-valor mínimo do Wilcoxon "
-            "a 0,125. Na S02, definimos a unidade pareada como 'Regra WCAG' (nós afetados por regra "
-            "entre telas), permitindo dezenas de graus de liberdade e poder estatístico para p < 0,05."
+            "a 0,125. Na S02, a unidade pareada é a 'Regra WCAG' (nós afetados por regra, somados "
+            "entre telas). O pareamento só tem poder se houver regras com contagens diferentes entre "
+            "as versões: o teste exige ao menos 5 regras com diferença não nula para p < 0,05 "
+            "(2/2^5 = 0,0625 já excede, 2/2^6 = 0,03125 é o primeiro viável). Quando todas as "
+            "diferenças são zero, o Wilcoxon não é aplicável e o resultado é apenas descritivo."
         ),
         "violacoes_por_tela": por_tela,
         "violacoes_por_severidade": severidade,
@@ -386,6 +389,30 @@ def analisar_acessibilidade_s02(
 # --------------------------------------------------------------------------- #
 # Execução da Análise
 # --------------------------------------------------------------------------- #
+
+
+def analisar_sensibilidade_sem_primeira_repeticao(
+    amostras_warm: list[dict[str, Any]],
+    semente: int = SEMENTE_S02,
+    n_bootstrap: int = N_BOOTSTRAP_S02,
+) -> dict[str, Any]:
+    """M1 sem a repetição 1 (#182): a 1ª requisição de cada tela absorve efeitos de aquecimento.
+
+    Na coleta real, a repetição 1 da série ``warm`` apresentou TTFB bem acima da mediana
+    (efeito de 1ª requisição). Esta análise de sensibilidade confere se as conclusões de M1
+    dependem desse ponto.
+    """
+    filtradas = [a for a in amostras_warm if a["repeticao"] > 1]
+    resultado: dict[str, Any] = {}
+    for indice, (tela, _) in enumerate(TELAS_S02):
+        rng = np.random.default_rng([semente, indice, 3])
+        base = extrair_serie(filtradas, VERSAO_BASE, tela, "ttfb_ms")
+        nova = extrair_serie(filtradas, VERSAO_NOVA, tela, "ttfb_ms")
+        resultado[tela] = comparar_serie_desempenho(base, nova, rng, n_bootstrap)
+    ajustados = ajustar_holm([resultado[t]["mann_whitney"]["p"] for t, _ in TELAS_S02])
+    for (tela, _), p_holm in zip(TELAS_S02, ajustados):
+        resultado[tela]["mann_whitney"]["p_holm"] = p_holm
+    return resultado
 
 
 def _formatar_fonte_relativa(diretorio: Path) -> str:
@@ -450,6 +477,9 @@ def analisar_s02(
         "desempenho_http": desempenho,
         "erros_http": erros,
         "acessibilidade": acessibilidade,
+        "sensibilidade_sem_rep1": analisar_sensibilidade_sem_primeira_repeticao(
+            amostras_warm, semente=semente, n_bootstrap=n_bootstrap
+        ),
     }
 
 

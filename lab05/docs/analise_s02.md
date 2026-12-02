@@ -1,149 +1,137 @@
-# Análise Estatística da Sprint S02 (M1–M4) — Validação de Pipeline com Dados Simulados
+# Análise Estatística da Sprint S02 (M1–M4) com Dados Reais
 
-> **Aviso:** Este documento registra a **validação de pipeline com dados simulados** (`dados/reais_simulado/`). Os números abaixo **não** são medições reais de Moodle em Docker nem resultados definitivos da pesquisa; a coleta real em Docker e a análise definitiva ocorrem após a execução do protocolo em `#181`.
+**Issues:** #175 (pipeline) e #182 (refeita com os dados reais do #181) · **Papel:** C (Análise e Impacto) · **Responsável:** Marcela Campos  
+**Dados:** `dados/reais/` (Moodle 4.5.16 × 5.3.1 em Docker, coletados no #181, `meta.origem = real`, validados por `validar_s02.py`)  
+**Código:** `scripts/analisar_s02.py` · **Saída:** `dados/reais/analise_s02.json`  
+**Referências:** `plano_analise.md` (#165), `plano_coleta_instrumentacao.md` (§8), `analise_piloto.md` (#167) e `ameacas_validade.md` (#183)
 
-**Issue:** #175 · **Papel:** C (Análise e Impacto) · **Responsável:** Marcela Campos  
-**Versão:** 2.0 (Lab05S02, validação de pipeline com dados simulados: N = 80 warm + cold N = 10)  
-**Dados:** `dados/reais_simulado/` (dados sintéticos para validação do pipeline, validados por `validar_s02.py --permitir-simulado`)  
-**Código:** `scripts/analisar_s02.py` · **Saída:** `dados/reais_simulado/analise_s02.json`  
-**Documentos de referência:** `plano_analise.md` (#165), `plano_coleta_instrumentacao.md` (#164/#174) e `analise_piloto.md` (#167/#171)
-
----
-
-## 1. Visão Geral e Escopo da Entrega
-
-A presente análise exercita e valida o pipeline quantitativo da Sprint S02 (#175) sobre o dataset simulado em `dados/reais_simulado/` (validação de pipeline com dados simulados), cobrindo:
-1. **M1 (TTFB) e M2 (Tempo Total de Resposta):** Análise em regime estável de cache (`warm`, $N = 80$ repetições por tela e versão, totalizando 640 requisições), com medianas, IQR, médias, desvios-padrão, percentis (p50, p95), teste U de Mann-Whitney bicaudal, correção de Holm-Bonferroni para controle de FWER entre as 4 telas e $\Delta$ de Cliff com intervalo de confiança de 95% via bootstrap percentil (10.000 reamostras).
-2. **Impacto de Cache Frio (`cold`):** Análise da bateria dedicada com purga de cache antes de cada requisição ($N = 10$ repetições por tela e versão, 80 requisições), calculando a penalidade de aquecimento (razão cold/warm) e comparações entre versões.
-3. **M3 (Taxa de Erros HTTP):** Estimativa da taxa de falhas HTTP (respostas 5xx e timeouts mapeados para 504) com intervalo de confiança de 95% pelo método de Wilson e comparação via Teste Exato de Fisher.
-4. **M4 (Qualidade e Acessibilidade WCAG 2.1 AA):** Resolução do limite de poder estatístico apontado no piloto da S01 através da definição da **Regra WCAG** como unidade pareada, distribuição por severidade ordinal e aplicação do teste pareado de postos sinalizados de Wilcoxon.
+> A versão anterior deste documento usava dados simulados (hoje em `dados/reais_simulado/`) e foi substituída. Todos os números abaixo vêm de `dados/reais/analise_s02.json`.
 
 ---
 
-## 2. Decisões Metodológicas da S02
+## 1. Escopo
 
-| Tema | Decisão Metodológica | Justificativa |
+- **M1 (TTFB) e M2 (tempo total):** série `warm`, N = 80 por tela e versão (640 requisições). Mediana, IQR, média, desvio-padrão, p50 e p95; Mann-Whitney bicaudal com ajuste de Holm entre as 4 telas; Δ de Cliff com IC 95% bootstrap (10.000 reamostras) e razão entre medianas.
+- **Cold:** N = 10 por tela e versão (80 requisições), com purga de cache antes de cada requisição. Só descritivo (n pequeno), com a penalidade cold/warm.
+- **M3 (erros HTTP):** proporção de 5xx/timeout com IC 95% de Wilson e Fisher exato.
+- **M4 (axe-core):** distribuição por severidade e Wilcoxon pareado por regra WCAG, quando aplicável.
+- **Sensibilidade:** M1 refeito sem a repetição 1 (§3.3).
+
+## 2. Decisões de método
+
+| Tema | Decisão | Motivo |
 |---|---|---|
-| **Separação de Caches** | Bateria warm ($N=80$) e cold ($N=10$) coletadas e analisadas separadamente. | No piloto (P11), a única repetição fria inflacionava a média e o desvio-padrão. A separação permite medir o regime estável de produção sem distorção. |
-| **Poder de Teste em M4** | Unidade pareada definida como **Regra WCAG** avaliada pelo axe-core entre as versões. | No piloto, com $N=4$ telas, o teste de Wilcoxon tinha $p_{\min} = 2/2^4 = 0,125 > 0,05$. O pareamento por regra WCAG fornece múltiplos graus de liberdade ($N \ge 6$ pares não nulos, $p_{\min} = 0,03125$), viabilizando poder estatístico suficiente. |
-| **Correção de Múltiplos Testes** | Ajuste de Holm-Bonferroni sobre as 4 telas para M1 e M2. | Controla a taxa de erro tipo I por família (FWER $\le 0,05$) de maneira mais potente que a correção estrita de Bonferroni. |
-| **Tamanho do Efeito Não Paramétrico** | $\Delta$ de Cliff com IC 95% bootstrap (10.000 repetições) e limiares de Romano et al. (2006). | Distribuições assimétricas de TTFB violam a normalidade e homocedasticidade exigidas pelo $d$ de Cohen. |
-| **Reprodutibilidade** | Semente pseudoaleatória fixada em `175` com geradores independentes por dimensão e testes automatizados em `tests/test_analisar_s02.py`. | Garante que qualquer membro da equipe ou avaliador gere exatamente os mesmos intervalos e p-valores. |
+| Cache | `warm` e `cold` coletados e analisados separadamente. | Fecha o P11: misturar a 1ª requisição fria distorce média e p95. |
+| Teste de M1/M2 | Mann-Whitney bicaudal, α = 0,05, com Holm nas 4 telas. | Distribuições assimétricas e com caudas; 4 comparações sobre a mesma coleta. |
+| Efeito | Δ de Cliff (5.3 contra 4.5), IC 95% bootstrap, limiares de Romano et al. | Plano #165 §4. |
+| Reprodutibilidade | Semente 175, fluxos independentes por tela e métrica. | Mesmos dados e versões de numpy/scipy dão o mesmo JSON (`tests/test_analisar_s02.py`). |
+| Unidade pareada de M4 | Regra WCAG (nós afetados por regra, somados entre telas). Alternativa: regra × tela. | Com 4 telas o Wilcoxon exato não passa de p = 0,125. Por regra, o teste só tem poder se ao menos 6 regras diferirem entre as versões (p mínimo 2/2⁶ = 0,03125). Ver §6. |
 
----
+## 3. M1 e M2: desempenho `warm` (N = 80 por célula)
 
-## 3. Desempenho HTTP Warm (M1 e M2, N = 80 por célula)
+### 3.1. M1: TTFB
 
-### 3.1. M1: Time To First Byte (TTFB)
-
-| Tela | Mediana 4.5 (IQR) | Mediana 5.3 (IQR) | Razão (5.3/4.5) | $\Delta$ de Cliff [IC 95%] | p-valor Bruto | p-valor Holm | Classificação |
-|---|---|---|---|---|---|---|---|
-| **login** | 14,07 ms (4,45) | 15,51 ms (4,69) | **1,102 (+10,2%)** | 0,271 [0,096; 0,438] | 0,0031 | **0,0093** | Pequeno (5.3 mais lenta) |
-| **dashboard** | 62,25 ms (11,26) | 59,56 ms (20,58) | **0,957 (-4,3%)** | -0,113 [-0,295; 0,073] | 0,2192 | **0,2192** | Desprezível (sem diferença sig.) |
-| **curso** | 51,77 ms (11,01) | 55,32 ms (11,24) | **1,069 (+6,9%)** | 0,172 [-0,006; 0,348] | 0,0601 | **0,1201** | Pequeno (sem significância após Holm) |
-| **tentativa_quiz** | 76,03 ms (19,36) | 84,13 ms (24,05) | **1,107 (+10,7%)** | 0,307 [0,135; 0,473] | 0,0008 | **0,0032** | Pequeno (5.3 mais lenta) |
-
-#### Observação de Validação do Pipeline (M1):
-- Nos dados simulados (`dados/reais_simulado/`), o pipeline calculou medianas, IQR, teste U de Mann-Whitney, correção de Holm-Bonferroni e $\Delta$ de Cliff com IC 95% bootstrap para as 4 telas: nos grupos sintéticos, `login` ($p_{\text{adj}} = 0,0093$, $\Delta = 0,271$) e `tentativa_quiz` ($p_{\text{adj}} = 0,0032$, $\Delta = 0,307$) resultaram em diferenças classificadas como pequenas, enquanto `dashboard` ($p_{\text{adj}} = 0,2192$) e `curso` ($p_{\text{adj}} = 0,1201$) não rejeitaram $H_0$. Por se tratarem de amostras geradas artificialmente, esses valores validam o cálculo estatístico e **não** representam comportamento real do Moodle.
-
-### 3.2. M2: Tempo Total de Resposta
-
-| Tela | Mediana 4.5 (IQR) | Mediana 5.3 (IQR) | Razão (5.3/4.5) | $\Delta$ de Cliff [IC 95%] | p-valor Bruto | p-valor Holm |
-|---|---|---|---|---|---|---|
-| **login** | 43,17 ms (13,48) | 46,47 ms (14,22) | 1,076 (+7,6%) | 0,173 [-0,006; 0,350] | 0,0591 | 0,1349 |
-| **dashboard** | 91,48 ms (16,83) | 86,95 ms (26,85) | 0,950 (-5,0%) | -0,045 [-0,234; 0,142] | 0,6255 | 0,6255 |
-| **curso** | 83,30 ms (16,44) | 87,45 ms (17,39) | 1,050 (+5,0%) | 0,184 [0,006; 0,356] | 0,0450 | 0,1349 |
-| **tentativa_quiz** | 106,66 ms (22,83) | 112,69 ms (22,39) | 1,057 (+5,7%) | 0,253 [0,083; 0,422] | 0,0058 | **0,0232** |
-
-Nos dados simulados, apenas a célula sintética `tentativa_quiz` apresentou $p_{\text{adj}} < 0,05$ ($p_{\text{adj}} = 0,0232$, $\Delta = 0,253$), demonstrando a consistência da saída do pipeline entre M1 e M2.
-
----
-
-## 4. Desempenho sob Cache Frio (`cold`, N = 10 por célula — Dados Simulados)
-
-| Tela | Mediana 4.5 Cold | Mediana 5.3 Cold | Penalidade 4.5 (Cold/Warm) | Penalidade 5.3 (Cold/Warm) | Razão Cold (5.3/4.5) |
+| Tela | 4.5: mediana (IQR) | 5.3: mediana (IQR) | Razão 5.3/4.5 | Δ de Cliff [IC 95%] | p Holm |
 |---|---|---|---|---|---|
-| **login** | 36,34 ms | 26,73 ms | 2,58× | 1,72× | 0,736 |
-| **dashboard** | 159,78 ms | 184,80 ms | 2,57× | 3,10× | 1,157 |
-| **curso** | 132,39 ms | 132,61 ms | 2,56× | 2,40× | 1,002 |
-| **tentativa_quiz** | 191,20 ms | 194,28 ms | 2,51× | 2,31× | 1,016 |
+| login | 13,71 (1,89) | 15,49 (1,73) | 1,130 (+13,0%) | 0,56 grande [0,40; 0,71] | 1,7·10⁻⁹ |
+| dashboard | 64,08 (4,67) | 66,07 (6,85) | 1,031 (+3,1%) | 0,35 médio [0,18; 0,51] | 1,3·10⁻⁴ |
+| curso | 51,48 (2,81) | 56,09 (3,43) | 1,090 (+9,0%) | 0,81 grande [0,69; 0,91] | 4,1·10⁻¹⁸ |
+| tentativa_quiz | 51,12 (1,79) | 67,62 (4,19) | 1,323 (+32,3%) | 1,00 grande [1,00; 1,00] | 3,8·10⁻²⁷ |
 
-#### Observações de Validação do Pipeline (`cold`):
-1. **Cálculo da Penalidade de Frio:** O pipeline calculou corretamente a razão `cold/warm` entre os dois arquivos CSV (`amostra_s02_cold.csv` e `amostra_s02.csv`), produzindo fatores entre **1,72× e 3,10×** nos dados simulados.
-2. **Separação de Regimes:** Os scripts processam e reportam as métricas `cold` em bloco próprio (`cold_ttfb`), sem contaminar as medianas `warm` da seção 3.
+Valores em ms. Médias e p95 (4.5 → 5.3): login 20,24 → 22,18 e 18,80 → 20,31; dashboard 66,88 → 69,39 e 73,82 → 78,14; curso 53,12 → 58,47 e 59,82 → 65,75; tentativa_quiz 51,67 → 69,24 e 55,72 → 75,56.
 
----
+Leitura:
+- Nas 4 telas o TTFB mediano é maior no 5.3, e as 4 diferenças são significativas após Holm (p ajustado < 0,001).
+- O efeito é **pequeno em termos absolutos** (+2 a +5 ms) em `login`, `dashboard` e `curso`, mas consistente (Δ de Cliff de 0,35 a 0,81, ICs longe de zero).
+- Em `tentativa_quiz` a diferença é a maior: +32,3% na mediana (+16,5 ms) e Δ = 1,00, ou seja, **todas** as 80 medições do 5.3 ficaram acima das 80 do 4.5 (U = 0). É a tela com o efeito mais forte e deve ser a primeira a investigar.
+- A dispersão `warm` é baixa (IQR de 1,7 a 6,9 ms), o que explica Δ de Cliff alto mesmo com diferenças de poucos milissegundos. Significância estatística aqui não implica relevância prática: o impacto é discutido no #184.
 
-## 5. M3: Taxa de Erros HTTP (Falhas 5xx e Timeouts — Dados Simulados)
+### 3.2. M2: tempo total
 
-- **Total de requisições avaliadas por grupo simulado:** 360 requisições (320 warm + 40 cold).
-- **Respostas de erro registradas (status >= 500 ou timeouts 504):**
-  - Grupo simulado `4.5_lts`: $0 / 360 = 0,00\%$ (IC 95% de Wilson: $[0,00\%; 1,06\%]$).
-  - Grupo simulado `5.3_lts`: $0 / 360 = 0,00\%$ (IC 95% de Wilson: $[0,00\%; 1,06\%]$).
-- **Comparação Estatística:** Teste Exato de Fisher: $p = 1,000$.
-
-Como o dataset simulado foi gerado com `taxa_erro_5xx=0.0` (todas as amostras sintéticas com `status_http = 200`), este resultado apenas exercita o cálculo do IC de Wilson e do Teste Exato de Fisher em cenário sem falhas, não permitindo inferência sobre estabilidade ou regressão de runtime em produção.
-
----
-
-## 6. M4: Acessibilidade WCAG 2.1 AA (axe-core — Dados Simulados)
-
-### 6.1. Resolução do Limite de Poder Estatístico (#175)
-
-No piloto S01, o pareamento das $N=4$ telas impunha uma restrição combinatória severa: com 4 observações, a menor probabilidade bicaudal teórica no teste de Wilcoxon é $2 \times (1/2)^4 = 2/16 = 0,125$, tornando matematicamente impossível rejeitar $H_0$ a um nível de significância de 5%.
-
-Para a S02, estabeleceu-se a **Regra WCAG** (critério de sucesso avaliado pelo `axe-core` sob as tags WCAG 2.0/2.1 A e AA configuradas em `scripts/auditoria_axe.py`) como a unidade pareada fundamental. O módulo `analisar_s02.py` pareia todas as regras com violações registradas nos relatórios (`total_regras_auditadas = 7` nas fixtures simuladas), fornecendo os graus de liberdade necessários para o teste de Wilcoxon.
-
-### 6.2. Violações por Regra WCAG e Tela
-
-| Regra WCAG | Descrição / Critério | Nós Afetados 4.5 | Nós Afetados 5.3 | Diferença (5.3 - 4.5) | Tendência |
+| Tela | 4.5: mediana | 5.3: mediana | Razão | Δ de Cliff | p Holm |
 |---|---|---|---|---|---|
-| `color-contrast` | Contraste mínimo de texto (1.4.3 AA) | 17 | 11 | -6 | **Melhoria** |
-| `region` | Elementos de conteúdo contidos em landmarks (1.3.1 A) | 7 | 4 | -3 | **Melhoria** |
-| `heading-order` | Ordem semântica dos títulos (1.3.1 A) | 4 | 3 | -1 | **Melhoria** |
-| `link-name` | Texto discernível em links (2.4.4 A) | 2 | 1 | -1 | **Melhoria** |
-| `label` | Rótulo acessível em campos de formulário (1.3.1 A / 4.1.2 A) | 2 | 1 | -1 | **Melhoria** |
-| `aria-roles` | Papéis ARIA válidos e suportados (4.1.2 A) | 1 | 0 | -1 | **Melhoria** |
-| `button-name` | Nome acessível em botões interativos (4.1.2 A) | 1 | 1 | 0 | Sem alteração |
-| **Total** | | **34** | **21** | **-13** | **Melhoria Global** |
+| login | 13,92 | 15,71 | 1,129 | 0,55 grande | 3,0·10⁻⁹ |
+| dashboard | 64,56 | 66,55 | 1,031 | 0,35 médio | 1,6·10⁻⁴ |
+| curso | 51,94 | 56,55 | 1,089 | 0,81 grande | 4,6·10⁻¹⁸ |
+| tentativa_quiz | 51,55 | 68,07 | 1,320 | 1,00 grande | 3,7·10⁻²⁷ |
 
-### 6.3. Distribuição por Severidade
+O tempo total acompanha o TTFB quase exatamente (o corpo da resposta é pequeno e local), então M2 não acrescenta informação independente de M1 neste ambiente.
 
-| Severidade | Moodle 4.5 LTS | Moodle 5.3 LTS | Diferença |
+### 3.3. Sensibilidade: sem a repetição 1
+
+Na série `warm`, a repetição 1 de `login`, `dashboard` e `curso` ficou muito acima da mediana (por exemplo, `login` 457,48 ms no 4.5 e 499,59 ms no 5.3, contra medianas de ~14 e ~15 ms): é efeito de 1ª requisição, não de cache purgado de propósito. Refazendo M1 só com as repetições 2 a 80 (n = 79):
+
+| Tela | Mediana 4.5 | Mediana 5.3 | Razão | Δ de Cliff [IC 95%] | p Holm |
+|---|---|---|---|---|---|
+| login | 13,70 | 15,49 | 1,131 | 0,58 [0,42; 0,72] | 8,3·10⁻¹⁰ |
+| dashboard | 64,07 | 66,05 | 1,031 | 0,36 [0,19; 0,52] | 9,6·10⁻⁵ |
+| curso | 51,45 | 56,07 | 1,090 | 0,83 [0,71; 0,92] | 9,3·10⁻¹⁹ |
+| tentativa_quiz | 51,11 | 67,61 | 1,323 | 1,00 [1,00; 1,00] | 8,0·10⁻²⁷ |
+
+As conclusões não mudam: medianas, razões e significância são praticamente idênticas. O ponto atípico afeta média, desvio e máximo (por isso `login` tem média 20,24 contra mediana 13,71), mas não a análise principal, que usa medianas e testes por postos.
+
+## 4. Cache frio (`cold`, N = 10 por célula, descritivo)
+
+| Tela | 4.5 cold: mediana | 5.3 cold: mediana | Penalidade 4.5 (cold/warm) | Penalidade 5.3 | Razão cold 5.3/4.5 |
+|---|---|---|---|---|---|
+| login | 427,72 | 464,25 | 31,2× | 30,0× | 1,085 |
+| dashboard | 553,12 | 597,30 | 8,6× | 9,0× | 1,080 |
+| curso | 533,05 | 590,22 | 10,4× | 10,5× | 1,107 |
+| tentativa_quiz | 133,77 | 156,99 | 2,6× | 2,3× | 1,174 |
+
+Medianas em ms.
+
+- Com purga de cache a cada requisição, o TTFB sobe de **2,3× a 31×** em relação ao regime `warm`. O `login` (público) é o mais sensível.
+- Em todas as telas o 5.3 fica entre **8% e 17%** acima do 4.5 também no frio, no mesmo sentido do `warm`. Com n = 10 por célula não há teste inferencial, então isso é indício e não conclusão.
+
+## 5. M3: erros HTTP
+
+| Versão | Erros (5xx/timeout) | n | Proporção | IC 95% de Wilson |
+|---|---|---|---|---|
+| 4.5 | 0 | 360 (320 warm + 40 cold) | 0,00% | [0,00%; 1,06%] |
+| 5.3 | 0 | 360 | 0,00% | [0,00%; 1,06%] |
+
+Fisher exato: p = 1,0. Nenhuma falha foi observada em 720 requisições, e o limite superior do IC (1,06%) mostra que o experimento só exclui taxas de erro acima de ~1% por versão. Como o runner agora registra 5xx e timeouts (#174), o 0 é um resultado medido e não uma consequência do runner abortar.
+
+## 6. M4: acessibilidade (axe-core, WCAG 2.0/2.1 A e AA)
+
+| Tela | Violações 4.5 | Violações 5.3 |
+|---|---|---|
+| login | 0 | 0 |
+| dashboard | 0 | 0 |
+| curso | 0 | 0 |
+| tentativa_quiz | 2 | 2 |
+
+| Regra (tela) | Severidade | Nós afetados 4.5 | Nós afetados 5.3 |
 |---|---|---|---|
-| **Crítico (`critical`)** | 3 | 2 | -1 (-33,3%) |
-| **Sério (`serious`)** | 6 | 5 | -1 (-16,7%) |
-| **Moderado (`moderate`)** | 6 | 6 | 0 |
-| **Leve (`minor`)** | 0 | 0 | 0 |
+| `aria-hidden-focus` (tentativa_quiz) | serious | 5 | 5 |
+| `label-content-name-mismatch` (tentativa_quiz) | serious | 6 | 6 |
 
-### 6.4. Teste Não Paramétrico de Wilcoxon Pareado
+Distribuição por severidade: 2 `serious` e 0 nas demais, nas duas versões.
 
-- **Unidade Pareada: Regra WCAG**
-  - Pares avaliados com diferença não nula nas fixtures simuladas: $N_{\text{pares}} = 6$
-  - Menor p-valor possível com 6 pares: $2 / 2^6 = 0,03125$
-  - Estatística do teste: $W = 0,0$
-  - **p-valor bicaudal:** $p = 0,03125$ ($p < 0,05$)
-  - **Observação de validação:** Nas fixtures simuladas, o pareamento por regra WCAG produziu $N_{\text{pares}} = 6$ pares não nulos e permitiu ao pipeline executar o teste de Wilcoxon com $p < 0,05$ (sem implicar conclusão real sobre acessibilidade entre versões).
-- **Unidade Pareada Secundária: Regra WCAG $\times$ Tela**
-  - Pares com diferença nas fixtures simuladas: $N_{\text{pares}} = 11$
-  - Estatística $W = 0,0$, **p-valor:** $p = 0,00098$ ($p < 0,001$).
+**Resultado: nenhuma diferença de acessibilidade entre 4.5 e 5.3.** As mesmas 2 regras são violadas, com o mesmo número de nós afetados, só na tentativa do quiz. O Wilcoxon pareado por regra **não é aplicável**: todas as diferenças pareadas são 0 (idem por regra × tela).
 
----
+Sobre o limite de poder apontado no piloto: trocar a unidade pareada de "tela" (4 pares, p mínimo 0,125) para "regra WCAG" só resolve o problema se houver variação entre versões. Aqui existem apenas 2 regras com violação e nenhuma delas difere, então o ganho de poder não se materializa nem faria diferença: o dado é de **igualdade**, e o resultado é reportado de forma descritiva. Limite: o axe-core só reporta as regras violadas por nome (as aprovadas vêm só como contagem), por isso a unidade pareada considera apenas regras com violação.
 
-## 7. Reprodutibilidade e Verificação
+As contagens de regras aprovadas diferem pouco (`tentativa_quiz`: 32 no 4.5 e 33 no 5.3), sem relevância para a conclusão. Há 1 regra "incompleta" por versão nessa tela, que exigiria revisão manual (fora do escopo do axe automático).
 
-Para reproduzir integralmente esta validação de pipeline com dados simulados e verificar a consistência dos dados:
+## 7. Síntese
+
+| Métrica | Resultado |
+|---|---|
+| M1 TTFB `warm` | 5.3 mais lento nas 4 telas (+3% a +32% na mediana), todas significativas após Holm; efeito prático pequeno em 3 telas e grande em `tentativa_quiz`. |
+| M2 tempo total | Mesmo padrão de M1. |
+| Cold | 5.3 entre 8% e 17% mais lento (descritivo, n = 10). |
+| M3 erros | 0 em 360 requisições por versão, sem diferença. |
+| M4 acessibilidade | Sem diferença: mesmas 2 violações `serious` em `tentativa_quiz`. |
+
+## 8. Reprodutibilidade
 
 ```bash
 cd lab05
-# Validação estrutural do dataset simulado
-python scripts/validar_s02.py --dir dados/reais_simulado --repeticoes 80 --permitir-simulado
-
-# Execução da análise estatística completa (validação de pipeline com dados simulados)
-python scripts/analisar_s02.py --dir dados/reais_simulado --saida dados/reais_simulado/analise_s02.json --permitir-simulado
-
-# Execução da suíte de testes de reprodutibilidade
-pytest tests/test_analisar_s02.py -v
+python scripts/validar_s02.py --dir dados/reais --repeticoes 80 --repeticoes-cold 10
+python scripts/analisar_s02.py            # grava dados/reais/analise_s02.json
+python -m pytest tests/test_analisar_s02.py -v
 ```
 
-Em `tests/test_analisar_s02.py`, 4 testes de integração exercitam o pipeline (3 sobre `dados/reais_simulado/` e 1 sobre uma fixture temporária em `tmp_path` para o caminho real padrão), enquanto os outros 5 testes unitários usam fixtures em memória.
+O teste `test_analise_real_versionada_coincide_com_recalculo` confere que o JSON versionado coincide com o recálculo sobre o CSV real.
