@@ -1,0 +1,90 @@
+{
+  "meta": {
+    "origem": "real",
+    "releases_moodle": {
+      "4.5_lts": "4.5.16 (Build: 20261112)",
+      "5.3_lts": "5.3.1 (Build: 20261112)"
+    },
+    "coleta": "cold_s02",
+    "ordem_pares": "contrabalanceada_abba",
+    "gerado_em": "2026-12-02T11:23:03.748618+00:00"
+  },
+  "versoes": {
+    "4.5_lts": {
+      "login": {
+        "n": 10,
+        "mediana_ms": 427.72,
+        "iqr_ms": 14.38,
+        "media_ms": 428.58,
+        "p95_ms": 441.34,
+        "min_ms": 417.85,
+        "max_ms": 441.94
+      },
+      "dashboard": {
+        "n": 10,
+        "mediana_ms": 553.12,
+        "iqr_ms": 20.72,
+        "media_ms": 558.39,
+        "p95_ms": 579.79,
+        "min_ms": 541.8,
+        "max_ms": 584.16
+      },
+      "curso": {
+        "n": 10,
+        "mediana_ms": 533.05,
+        "iqr_ms": 14.08,
+        "media_ms": 538.83,
+        "p95_ms": 559.41,
+        "min_ms": 526.86,
+        "max_ms": 567.6
+      },
+      "tentativa_quiz": {
+        "n": 10,
+        "mediana_ms": 133.77,
+        "iqr_ms": 6.73,
+        "media_ms": 130.32,
+        "p95_ms": 143.47,
+        "min_ms": 83.61,
+        "max_ms": 145.95
+      }
+    },
+    "5.3_lts": {
+      "login": {
+        "n": 10,
+        "mediana_ms": 464.25,
+        "iqr_ms": 17.93,
+        "media_ms": 462.94,
+        "p95_ms": 481.94,
+        "min_ms": 440.29,
+        "max_ms": 490.19
+      },
+      "dashboard": {
+        "n": 10,
+        "mediana_ms": 597.3,
+        "iqr_ms": 18.81,
+        "media_ms": 599.9,
+        "p95_ms": 633.32,
+        "min_ms": 575.79,
+        "max_ms": 648.32
+      },
+      "curso": {
+        "n": 10,
+        "mediana_ms": 590.22,
+        "iqr_ms": 11.03,
+        "media_ms": 597.49,
+        "p95_ms": 636.41,
+        "min_ms": 578.48,
+        "max_ms": 656.53
+      },
+      "tentativa_quiz": {
+        "n": 10,
+        "mediana_ms": 156.99,
+        "iqr_ms": 5.46,
+        "media_ms": 150.61,
+        "p95_ms": 164.48,
+        "min_ms": 83.93,
+        "max_ms": 166.19
+      }
+    }
+  }
+}

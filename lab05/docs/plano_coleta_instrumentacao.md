@@ -1,7 +1,7 @@
 # Plano de Coleta e Instrumentação: Moodle 4.5 LTS × 5.3 LTS
 
-**Issue:** #164 (revisada no #166, #171 e #172) · **Papel:** B (Instrumentação e Operação) · **Responsável:** Marcela Campos  
-**Versão:** 1.3 (Lab05S01/S02, revisada após #166, #171 e #172) · **Data:** 25/11/2026  
+**Issue:** #164 (revisada no #166, #171, #172, #174 e #181) · **Papel:** B (Instrumentação e Operação) · **Responsável:** Marcela Campos  
+**Versão:** 1.4 (Lab05S01/S02, atualizada após coleta real #181) · **Data:** 02/12/2026  
 **Software:** Moodle (LMS open source em operação em produção)  
 **Documentos de referência:** `escolha_software.md` (#162) e `planejamento_pesquisa.md` (#163)
 
@@ -128,7 +128,7 @@ lab05/
 ├── docs/
 │   ├── escolha_software.md              # [Gabriel, #162] Evidências dos 3 critérios
 │   ├── planejamento_pesquisa.md         # [Gabriel, #163] GQM, hipóteses, 7 categorias
-│   ├── plano_coleta_instrumentacao.md   # [Marcela, #164/#166/#171/#172] Ambiente, roteiro, ética e piloto
+│   ├── plano_coleta_instrumentacao.md   # [Marcela, #164/#166/#171/#172/#174/#181] Ambiente, roteiro, ética e coletas
 │   ├── plano_analise.md                 # [Marcela, #165] Métricas, testes, poder e impacto
 │   ├── analise_piloto.md                # [Marcela, #167] Pipeline e suficiência da amostra
 │   ├── relatorio_s01.md                 # [Marcela, #167/#172] Índice e estado das entregas da S01
@@ -147,7 +147,7 @@ lab05/
 ├── dados/
 │   ├── piloto/                          # Dados reais do piloto (CSV, JSON e axe/)
 │   ├── reais_simulado/                  # Dados simulados da S02 para validação de pipeline (#180)
-│   └── reais/                           # Dados consolidados da coleta real (Sprint S02, a gerar em #181)
+│   └── reais/                           # Dados consolidados da coleta real (Sprint S02, #181)
 ├── enunciado.md                         # Enunciado oficial da disciplina
 └── README.md                            # Guia central do Lab05 e instruções de reprodução
 ```
@@ -212,14 +212,15 @@ Ver [README.md, seção 4](../README.md#4-coleta-piloto).
 
 ---
 
-## 8. Protocolo Planejado para a Coleta Definitiva da Sprint Lab05S02 (#174 / #181)
+## 8. Protocolo Planejado e Execução da Coleta Definitiva da Sprint Lab05S02 (#174 / #181)
 
-> **Status:** Instrumentação e scripts implementados (`#172`, `#174`); a coleta real em contêineres Docker com gravação em `dados/reais/` está pendente de execução (`#181`).
+> **Status:** Coleta real executada em contêineres Docker e versionada em `dados/reais/` (`#181`); análise estatística pendente (`#182`).
 
-### 8.1. Ambiente Alvo do Experimento
+### 8.1. Ambiente Alvo e Registro do Ambiente Real (#181)
 
-- **Instâncias:** Moodle 4.5 LTS e Moodle 5.3 LTS rodando em contêineres Docker isolados com 2 CPUs e 2 GB de RAM cada, MariaDB 11.4 e Apache/PHP 8.3 (mesma infraestrutura fixada no piloto, §7). Os releases exatos serão registrados automaticamente a partir de `version.php` em `resumo_s02.json` (`meta.releases_moodle`) durante a coleta real.
-- **Isolamento de Ruído:** Sem processos em segundo plano, concorrência ou navegação paralela durante as baterias de coleta.
+- **Instâncias:** Moodle `4.5.16 (Build: 20261112)` e Moodle `5.3.1 (Build: 20261112)` rodando em contêineres Docker isolados com 2 CPUs e 2 GB de RAM cada, MariaDB 11.4 e Apache/PHP 8.3 (mesma infraestrutura fixada no piloto, §7). Os releases exatos foram registrados automaticamente a partir de `version.php` em `resumo_s02.json` e `resumo_s02_cold.json` (`meta.releases_moodle`).
+- **Máquina Host da Coleta S02:** AMD Ryzen 7 5825U (`x86_64`, 16 threads), 21 GiB de RAM, Arch Linux, Docker `29.10.0`.
+- **Isolamento de Ruído:** Sem processos de coleta concorrentes ou navegação paralela durante as baterias (`coleta_s02.py` e `auditoria_axe.py --s02` executados sequencialmente). Dez contêineres auxiliares de outro projeto local (`gatuno-*`) permaneceram ativos em estado ocioso no host durante a execução; registra-se essa condição como contexto operacional da máquina.
 
 ### 8.2. Protocolo de Coleta e Tratamentos Especiais
 
@@ -236,4 +237,11 @@ Ver [README.md, seção 4](../README.md#4-coleta-piloto).
    - `scripts/auditoria_axe.py --s02` gera 8 relatórios JSON em `dados/reais/axe/` avaliando as 4 telas nas 2 versões sob WCAG 2.1 AA.
 6. **Validação:**
    - A completude, conformidade de esquema, integridade dos pares ABBA e aderência ao resumo são validadas via `scripts/validar_s02.py` (com `--permitir-simulado` apenas para `dados/reais_simulado/`) e verificadas pela suíte `tests/test_validar_s02.py`.
+
+### 8.3. Resultado da Execução Real (#181)
+
+- **Desempenho (`coleta_s02.py`):** 640 requisições `warm` ($N = 80$ por tela e versão) em `dados/reais/amostra_s02.csv` / `resumo_s02.json` e 80 requisições `cold` ($N = 10$ por tela e versão, com purga de cache antes de cada requisição) em `dados/reais/amostra_s02_cold.csv` / `resumo_s02_cold.json`. Todas as 720 requisições retornaram HTTP 200 (0 erros 5xx/timeout).
+- **Verificação do P12:** Em `coleta_s02.py`, a rotina `autenticar_com_retry_s02` (com probe em `/my/`) autenticou o estudante `aluno_teste_1` nas duas instâncias sem recorrência da recusa intermitente de login; `auditoria_axe.py --s02` também autenticou via `_entrar()` (Playwright) sem recorrência do P12.
+- **Acessibilidade (`auditoria_axe.py --s02`):** 8 relatórios reais do `axe-core` gravados em `dados/reais/axe/`: 0 violações em `login`, `dashboard` e `curso` em ambas as versões, e 2 violações detectadas em `tentativa_quiz` tanto no Moodle 4.5.16 quanto no 5.3.1.
+- **Validação:** `scripts/validar_s02.py --dir dados/reais --repeticoes 80 --repeticoes-cold 10` (executado a partir de `lab05/`) aprovado com `meta.origem = real` e suíte `pytest` integralmente aprovada.
 

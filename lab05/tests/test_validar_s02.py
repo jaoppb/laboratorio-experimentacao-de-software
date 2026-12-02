@@ -139,3 +139,16 @@ def test_validar_amostras_s02_aceita_5xx_e_504_para_m3():
         telas=(("login", "/login/index.php"),),
     )
     assert any("status_http 404 inválido" in p for p in prob_404)
+
+
+def test_dados_versionados_s02_sao_validos():
+    """Garante que os dados reais versionados em dados/reais/ passam no validador S02."""
+    assert (
+        vs.validar_diretorio_s02(
+            cs.DIR_DADOS_S02,
+            repeticoes=80,
+            exigir_real=True,
+            repeticoes_cold=10,
+        )
+        == []
+    )
