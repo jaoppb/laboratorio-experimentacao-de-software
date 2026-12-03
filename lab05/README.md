@@ -1,7 +1,8 @@
 # Lab05 — Experimento em Software Real: Medindo o que Importa em Produção
 
 **Sprint 1:** Proposta do software (Moodle) + Pergunta de pesquisa + GQM e hipóteses + 7 Categorias + Plano de coleta e instrumentação + Plano de análise + Coleta piloto (executada em Moodle real) + Análise do piloto e consolidação da entrega.  
-**Sprint 2:** Coleta definitiva real em Docker (`dados/reais/`, N = 80 `warm` + N = 10 `cold` + `axe-core`) + Análise estatística M1–M4 (`analise_s02.md`) + Gráficos e ameaças à validade (`ameacas_validade.md`) + Fechamento de pendências S01 e consolidação (`relatorio_s02.md`).
+**Sprint 2:** Coleta definitiva real em Docker (`dados/reais/`, N = 80 `warm` + N = 10 `cold` + `axe-core`) + Análise estatística M1–M4 (`analise_s02.md`) + Gráficos e ameaças à validade (`ameacas_validade.md`) + Fechamento de pendências S01 e consolidação (`relatorio_s02.md`).  
+**Sprint 3:** Estimativa de impacto (`impacto.md`) + Conclusões, limitações e revisão final das 7 categorias (`conclusoes_limitacoes.md`) + Rascunho do documento final (`relatorio_final.md`) e apresentação de 10 min (`apresentacao/slides.md`, `docs/apresentacao.md`) + Consolidação (`relatorio_s03.md`).
 
 - **Repositório:** <https://github.com/jaoppb/laboratorio-experimentacao-de-software>
 - **GitHub Projects:** <https://github.com/users/jaoppb/projects/3/views/1>
@@ -54,6 +55,13 @@ Cada integrante é responsável por áreas metodológicas e técnicas estruturad
 | **#175 / #182** | Marcela Campos | Papel C | [docs/analise_s02.md](docs/analise_s02.md) — Análise estatística real M1–M4 (`scripts/analisar_s02.py`, `dados/reais/analise_s02.json`). |
 | **#176 / #183** | Marcela Campos | Papel C | [docs/ameacas_validade.md](docs/ameacas_validade.md) — Gráficos (`scripts/gerar_graficos_s02.py`, `figuras/*.png`) e ameaças à validade da S02. |
 | **#177** | Time (Papel A/C) | Consolidação | Fechamento de pendências S01 ([docs/escolha_software.md](docs/escolha_software.md), [docs/planejamento_pesquisa.md](docs/planejamento_pesquisa.md)), revisão preliminar das 7 categorias e [docs/relatorio_s02.md](docs/relatorio_s02.md). |
+
+### Entregas da Sprint Lab05S03
+
+| Issue | Integrante | Papel | Documento / Artefato |
+|---|---|---|---|
+| **#184** | Marcela Campos | Papel C / Fechamento | [docs/impacto.md](docs/impacto.md) — Estimativa de impacto institucional e global; [docs/conclusoes_limitacoes.md](docs/conclusoes_limitacoes.md) — Conclusões, limitações e revisão final das 7 categorias. |
+| **#185** | João Pedro Peres | Entrega Final | [relatorio_final.md](relatorio_final.md) — Rascunho do documento final; [apresentacao/slides.md](apresentacao/slides.md) e [docs/apresentacao.md](docs/apresentacao.md) — Slides Marp e roteiro de 10 min; [docs/relatorio_s03.md](docs/relatorio_s03.md) — Consolidação da S03. |
 
 ---
 
@@ -148,7 +156,13 @@ lab05/
 │   ├── relatorio_s01.md                 # [#167] Índice e estado das entregas da S01
 │   ├── analise_s02.md                   # [#175/#182] Análise estatística real da S02 (M1–M4)
 │   ├── ameacas_validade.md              # [#176/#183] Gráficos e ameaças à validade da S02
-│   └── relatorio_s02.md                 # [#177] Índice, resumo e pendências da S02
+│   ├── relatorio_s02.md                 # [#177] Índice, resumo e estado da S02
+│   ├── impacto.md                       # [#184] Estimativa de impacto no mundo real
+│   ├── conclusoes_limitacoes.md         # [#184] Conclusões, 7 categorias finais e limitações
+│   ├── apresentacao.md                  # [#185] Roteiro de 10 min e divisão de falas
+│   └── relatorio_s03.md                 # [#185] Índice e consolidação da S03
+├── apresentacao/
+│   └── slides.md                        # [#185] Slides Marp da apresentação final
 ├── docker/                              # [#166] Ambiente Docker do piloto e S02
 │   ├── docker-compose.yml
 │   ├── php-moodle.ini
@@ -182,5 +196,6 @@ lab05/
 │       └── axe/
 ├── pyproject.toml                       # Dependências dos scripts
 ├── enunciado.md                         # Enunciado oficial da disciplina
+├── relatorio_final.md                   # [#185] Rascunho do documento final do Lab05
 └── README.md                            # Guia central do Lab05
 ```
