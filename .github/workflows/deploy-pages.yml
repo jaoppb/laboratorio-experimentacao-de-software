@@ -100,9 +100,7 @@ jobs:
           cp lab04/dados/reais/*.csv _site/lab04/dados/reais/
           cp lab04/dados/reais/*.json _site/lab04/dados/reais/
           cp lab04/dados/simulado/*.csv _site/lab04/dados/simulado/
-          cp lab04/dados/simulado/*.json _site/lab04/dados/
-          cp lab05/relatorio_final.html _site/lab05/index.html
-          cp lab05/apresentacao/slides.html _site/lab05/slides.htmlsimulado/
+          cp lab04/dados/simulado/*.json _site/lab04/dados/simulado/
           cp lab04/dados/reais/*.csv _site/lab04/dados/
           cp lab04/dados/reais/*.json _site/lab04/dados/
           cp lab04/dados/simulado/*.csv _site/lab04/dados/
