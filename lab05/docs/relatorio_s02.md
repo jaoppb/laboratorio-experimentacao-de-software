@@ -30,8 +30,8 @@ Reprodução completa da S02: [README.md](../README.md#5-coleta-e-análise-defin
 
 ## 3. Pendências para a Sprint Lab05S03
 
-| Item | Issue alvo | Descrição |
+| Item | Issue alvo | Estado na S03 |
 |---|---|---|
-| Estimativa de impacto e relevância prática | #184 | Traduzir as diferenças medidas em ms/% para impacto no mundo real (`docs/impacto.md`) e consolidar conclusões e limitações (`docs/conclusoes_limitacoes.md`). |
-| Revisão final das 7 categorias | #185 | Fechar a revisão da tabela em [planejamento_pesquisa.md](planejamento_pesquisa.md) §6 após a consolidação das conclusões. |
-| Entrega final e apresentação | #185 | Consolidar documento final e material/roteiro de apresentação do Lab05. |
+| Estimativa de impacto e relevância prática (`docs/impacto.md`) e consolidação de conclusões e limitações (`docs/conclusoes_limitacoes.md`) | #184 | **Concluído na S03** ([impacto.md](impacto.md) e [conclusoes_limitacoes.md](conclusoes_limitacoes.md)). |
+| Revisão final das 7 categorias em [planejamento_pesquisa.md](planejamento_pesquisa.md) §6 após a consolidação das conclusões | #184 / #185 | **Concluído na S03** ([planejamento_pesquisa.md](planejamento_pesquisa.md) §6 e [conclusoes_limitacoes.md](conclusoes_limitacoes.md) §3). |
+| Entrega final e apresentação (rascunho do documento final, roteiro de 10 min e atualização dos índices) | #185 | **Concluído na S03** ([relatorio_final.md](../relatorio_final.md), [apresentacao/slides.md](../apresentacao/slides.md), [apresentacao.md](apresentacao.md) e [relatorio_s03.md](relatorio_s03.md)). |
