@@ -63,19 +63,19 @@ Testes confirmados na análise da S02 (`analise_s02.md`): Mann-Whitney bicaudal 
 
 Design: comparação entre dois tratamentos (Moodle 4.5.16 × Moodle 5.3.1), com ordem contrabalanceada ABBA determinística, N = 80 repetições `warm` e N = 10 `cold` por tela e versão, e descarte da tentativa de quiz após cada repetição. Objetos: as 4 páginas mais usadas por alunos. A instrumentação é do papel B (#164/#172/#174) e roda só no ambiente do próprio grupo. Sem dados pessoais.
 
-## 6. As 7 categorias da pesquisa (revisão preliminar S02)
+## 6. As 7 categorias da pesquisa (revisão final S03)
 
-| Categoria | Classificação | Justificativa (atualizada para o executado na S02) |
+| Categoria | Classificação | Justificativa (atualizada para o executado na S02/S03) |
 |---|---|---|
 | **Natureza** | Pesquisa aplicada | Resolve um problema prático de engenharia: subsidiar a decisão de migração entre Moodle 4.5 LTS e 5.3 LTS |
-| **Objetivos** | Explicativa (comparativa) | Verifica se a mudança de versão causa diferença em TTFB, taxa de erros e violações de acessibilidade em ambiente controlado |
+| **Objetivos** | Explicativa (comparativa) | Verifica se a mudança de versão causa diferença em TTFB, taxa de erros e violações de acessibilidade em ambiente controlado (sem isolar a causa interna no código PHP do 5.3.1, registrada como limitação em `conclusoes_limitacoes.md`) |
 | **Abordagem** | Quantitativa | Todas as métricas (M1–M4, incluindo regime `cold`) são numéricas e analisadas com estatística inferencial e descritiva |
 | **Procedimentos** | Experimento (de laboratório) | Há fator manipulado (versão do Moodle) com medição automatizada via `httpx` e `axe-core` em contêineres Docker do grupo, sem observação em produção |
 | **Tempo** | Transversal | As medições definitivas da S02 foram coletadas em janela única controlada (N = 80 `warm` e N = 10 `cold` por célula), sem acompanhamento longitudinal |
 | **Controle** | Experimento controlado | Hardware (host), PHP 8.3, MariaDB 11.4, limites de CPU/RAM, dados sintéticos e ordem ABBA são fixados; apenas a versão do Moodle varia (1 usuário sintético, sem carga concorrente) |
 | **Nível de evidência** | Moderado | Boa validade interna pelo controle ambiental e ordem ABBA, mas validade externa e de construto limitadas: 1 usuário sintético sem carga, dados sintéticos e TTFB restrito ao tempo de servidor |
 
-Esta tabela passou por revisão preliminar na S02 (#177) e será fechada na S03.
+Classificação e justificativas finais consolidadas em [conclusoes_limitacoes.md](conclusoes_limitacoes.md) §3 (#184).
 
 ## 7. Ameaças à validade (versão inicial; detalhamento S02 em `ameacas_validade.md`)
 
