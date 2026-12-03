@@ -6,6 +6,8 @@
 
 - **Repositório:** <https://github.com/jaoppb/laboratorio-experimentacao-de-software>
 - **GitHub Projects:** <https://github.com/users/jaoppb/projects/3/views/1>
+- **Abrir Slides (1 clique no navegador):** [Visualizar Apresentação (slides.html)](https://htmlpreview.github.io/?https://github.com/jaoppb/laboratorio-experimentacao-de-software/blob/main/lab05/apresentacao/slides.html)
+- **Abrir Relatório Final (1 clique no navegador):** [Visualizar Relatório Final (relatorio_final.html)](https://htmlpreview.github.io/?https://github.com/jaoppb/laboratorio-experimentacao-de-software/blob/main/lab05/relatorio_final.html)
 
 ---
 
