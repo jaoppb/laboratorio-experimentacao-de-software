@@ -181,24 +181,102 @@ def exportar_relatorio() -> Path:
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lab05 — Relatório Final (Moodle 4.5 LTS × 5.3 LTS)</title>
+<title>Lab 05 — Moodle 4.5 LTS × 5.3 LTS: Relatório Final</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 {KATEX_HEAD}
 <style>
-  body {{ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; line-height: 1.6; color: #1f2328; max-width: 920px; margin: 2rem auto; padding: 0 1.5rem; }}
-  h1, h2, h3 {{ border-bottom: 1px solid #d0d7de; padding-bottom: 0.3rem; margin-top: 1.8rem; }}
-  table {{ border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.92rem; }}
-  th, td {{ border: 1px solid #d0d7de; padding: 0.45rem 0.65rem; text-align: left; }}
-  th {{ background: #f6f8fa; }}
-  blockquote {{ border-left: 4px solid #0969da; margin: 1rem 0; padding: 0.4rem 1rem; background: #f6f8fa; }}
-  pre {{ background: #f6f8fa; padding: 0.9rem; border-radius: 6px; overflow-x: auto; }}
-  code {{ background: #f6f8fa; padding: 0.15rem 0.35rem; border-radius: 4px; font-size: 0.9em; }}
+  :root {{
+    --bg: #f6f8fa; --card-bg: #ffffff; --border: #d0d7de; --text: #1f2328; --muted: #656d76;
+    --primary: #0969da; --primary-hover: #085cc0; --primary-subtle: #ddf4ff;
+    --code-bg: #f6f8fa; --shadow: 0 1px 3px rgba(31,35,40,0.08), 0 8px 24px rgba(66,74,83,0.08);
+  }}
+  @media (prefers-color-scheme: dark) {{
+    :root {{
+      --bg: #0d1117; --card-bg: #161b22; --border: #30363d; --text: #f0f6fc; --muted: #8b949e;
+      --primary: #2f81f7; --primary-hover: #58a6ff; --primary-subtle: rgba(56,139,253,0.15);
+      --code-bg: #21262d; --shadow: 0 1px 3px rgba(0,0,0,0.2), 0 8px 24px rgba(0,0,0,0.4);
+    }}
+  }}
+  * {{ box-sizing: border-box; }}
+  body {{ font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; line-height: 1.65; background: var(--bg); color: var(--text); margin: 0; padding: 0; }}
+  .topbar {{ background: var(--card-bg); border-bottom: 1px solid var(--border); padding: 0.9rem 1.5rem; position: sticky; top: 0; z-index: 20; }}
+  .topbar-inner {{ max-width: 1020px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; }}
+  .topbar-title {{ display: flex; align-items: center; gap: 0.6rem; font-weight: 700; font-size: 0.95rem; }}
+  .badge {{ padding: 0.2rem 0.6rem; background: var(--primary-subtle); color: var(--primary); border-radius: 9999px; font-size: 0.75rem; font-weight: 700; }}
+  .topbar-actions {{ display: flex; gap: 0.5rem; flex-wrap: wrap; }}
+  .btn {{ display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.4rem 0.85rem; border-radius: 6px; font-size: 0.82rem; font-weight: 600; text-decoration: none; border: 1px solid var(--border); color: var(--text); background: var(--card-bg); }}
+  .btn:hover {{ border-color: var(--primary); color: var(--primary); }}
+  .btn-primary {{ background: var(--primary); border-color: transparent; color: #fff; }}
+  .btn-primary:hover {{ background: var(--primary-hover); color: #fff; }}
+  .container {{ max-width: 1020px; margin: 2rem auto; padding: 0 1.5rem 3rem; }}
+  .kpi-grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1rem; margin-bottom: 1.75rem; }}
+  .kpi {{ background: var(--card-bg); border: 1px solid var(--border); border-radius: 10px; padding: 1.1rem 1.25rem; box-shadow: var(--shadow); }}
+  .kpi-label {{ font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); font-weight: 600; }}
+  .kpi-value {{ font-size: 1.55rem; font-weight: 800; color: var(--primary); margin: 0.25rem 0; }}
+  .kpi-sub {{ font-size: 0.8rem; color: var(--muted); }}
+  .article {{ background: var(--card-bg); border: 1px solid var(--border); border-radius: 12px; padding: 2.25rem 2.5rem; box-shadow: var(--shadow); }}
+  h1 {{ font-size: 1.85rem; font-weight: 800; letter-spacing: -0.02em; margin-top: 0; border-bottom: 1px solid var(--border); padding-bottom: 0.5rem; }}
+  h2 {{ font-size: 1.35rem; font-weight: 700; margin-top: 2.2rem; border-bottom: 1px solid var(--border); padding-bottom: 0.35rem; color: var(--text); }}
+  h3 {{ font-size: 1.08rem; font-weight: 700; margin-top: 1.5rem; color: var(--primary); }}
+  a {{ color: var(--primary); }}
+  table {{ border-collapse: collapse; width: 100%; margin: 1.1rem 0; font-size: 0.88rem; display: block; overflow-x: auto; }}
+  th, td {{ border: 1px solid var(--border); padding: 0.5rem 0.7rem; text-align: left; }}
+  th {{ background: var(--code-bg); font-weight: 600; }}
+  blockquote {{ border-left: 4px solid var(--primary); margin: 1rem 0; padding: 0.6rem 1rem; background: var(--code-bg); border-radius: 0 6px 6px 0; }}
+  pre {{ background: var(--code-bg); padding: 1rem; border-radius: 8px; overflow-x: auto; border: 1px solid var(--border); }}
+  code {{ background: var(--code-bg); padding: 0.15rem 0.35rem; border-radius: 4px; font-size: 0.88em; }}
   pre code {{ background: none; padding: 0; }}
-  img {{ max-width: 100%; height: auto; display: block; margin: 1rem auto; border: 1px solid #e5e7eb; border-radius: 4px; }}
-  @media print {{ body {{ max-width: none; margin: 0.5cm; }} h2 {{ page-break-after: avoid; }} img, table {{ page-break-inside: avoid; }} }}
+  img {{ max-width: 100%; height: auto; display: block; margin: 1.25rem auto; border: 1px solid var(--border); border-radius: 8px; background: #fff; padding: 0.35rem; }}
+  hr {{ border: 0; border-top: 1px solid var(--border); margin: 1.75rem 0; }}
+  footer {{ text-align: center; color: var(--muted); font-size: 0.82rem; padding: 1.5rem 0 2.5rem; }}
+  @media (max-width: 640px) {{ .article {{ padding: 1.25rem; }} }}
+  @media print {{ .topbar {{ display: none; }} body {{ background: #fff; color: #000; }} .article {{ border: none; box-shadow: none; padding: 0; }} h2 {{ page-break-after: avoid; }} img, table {{ page-break-inside: avoid; }} }}
 </style>
 </head>
 <body>
+<nav class="topbar">
+  <div class="topbar-inner">
+    <div class="topbar-title">
+      <span class="badge">Lab 05</span>
+      <span>Moodle 4.5 LTS × 5.3 LTS</span>
+    </div>
+    <div class="topbar-actions">
+      <a class="btn" href="../">← Portal dos Labs</a>
+      <a class="btn" href="./slides.html">Slides (10 min)</a>
+      <a class="btn btn-primary" href="https://github.com/jaoppb/laboratorio-experimentacao-de-software/tree/main/lab05" target="_blank" rel="noopener">Repositório GitHub</a>
+    </div>
+  </div>
+</nav>
+<main class="container">
+  <div class="kpi-grid">
+    <div class="kpi">
+      <div class="kpi-label">Amostra Real (Docker)</div>
+      <div class="kpi-value">720 reqs</div>
+      <div class="kpi-sub">640 warm (N=80) + 80 cold (N=10)</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Maior Regressão (Quiz)</div>
+      <div class="kpi-value">+32,3%</div>
+      <div class="kpi-sub">+16,50 ms · Δ Cliff = 1,00 (U = 0)</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Erros HTTP (M3)</div>
+      <div class="kpi-value">0 / 720</div>
+      <div class="kpi-sub">IC 95% Wilson [0,00%; 1,06%]</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Acessibilidade (M4)</div>
+      <div class="kpi-value">Sem diferença</div>
+      <div class="kpi-sub">2 violações serious iguais no quiz</div>
+    </div>
+  </div>
+  <article class="article">
 {corpo}
+  </article>
+</main>
+<footer>Laboratório de Experimentação de Software • PUC Minas • Lab 05</footer>
 </body>
 </html>
 """
