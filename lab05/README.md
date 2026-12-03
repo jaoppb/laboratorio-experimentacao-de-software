@@ -1,6 +1,7 @@
 # Lab05 — Experimento em Software Real: Medindo o que Importa em Produção
 
-**Sprint 1:** Proposta do software (Moodle) + Pergunta de pesquisa + GQM e hipóteses + 7 Categorias + Plano de coleta e instrumentação + Plano de análise + Coleta piloto (executada em Moodle real) + Análise do piloto e consolidação da entrega.
+**Sprint 1:** Proposta do software (Moodle) + Pergunta de pesquisa + GQM e hipóteses + 7 Categorias + Plano de coleta e instrumentação + Plano de análise + Coleta piloto (executada em Moodle real) + Análise do piloto e consolidação da entrega.  
+**Sprint 2:** Coleta definitiva real em Docker (`dados/reais/`, N = 80 `warm` + N = 10 `cold` + `axe-core`) + Análise estatística M1–M4 (`analise_s02.md`) + Gráficos e ameaças à validade (`ameacas_validade.md`) + Fechamento de pendências S01 e consolidação (`relatorio_s02.md`).
 
 - **Repositório:** <https://github.com/jaoppb/laboratorio-experimentacao-de-software>
 - **GitHub Projects:** <https://github.com/users/jaoppb/projects/3/views/1>
@@ -45,6 +46,15 @@ Cada integrante é responsável por áreas metodológicas e técnicas estruturad
 | **#166** | Marcela Campos | Papel B | [docs/plano_coleta_instrumentacao.md](docs/plano_coleta_instrumentacao.md) §7 — Coleta piloto em Moodle real (Docker), dados em `dados/piloto/`, validador, auditoria axe-core e registro de problemas e ajustes. |
 | **#167** | Marcela Campos | Papel C | [docs/analise_piloto.md](docs/analise_piloto.md) — Análise do piloto (pipeline e suficiência da amostra) e [docs/relatorio_s01.md](docs/relatorio_s01.md) — Índice e estado das entregas da S01. |
 
+### Entregas da Sprint Lab05S02
+
+| Issue | Integrante | Papel | Documento / Artefato |
+|---|---|---|---|
+| **#171 / #172 / #174 / #181** | Time (Papel B) | Coleta e Instrumentação | [docs/plano_coleta_instrumentacao.md](docs/plano_coleta_instrumentacao.md) §8 — Ordem ABBA, `tentativa_quiz` (5 questões), coleta real em Docker (`dados/reais/`, `scripts/coleta_s02.py`, `scripts/validar_s02.py`, `scripts/auditoria_axe.py --s02`). |
+| **#175 / #182** | Marcela Campos | Papel C | [docs/analise_s02.md](docs/analise_s02.md) — Análise estatística real M1–M4 (`scripts/analisar_s02.py`, `dados/reais/analise_s02.json`). |
+| **#176 / #183** | Marcela Campos | Papel C | [docs/ameacas_validade.md](docs/ameacas_validade.md) — Gráficos (`scripts/gerar_graficos_s02.py`, `figuras/*.png`) e ameaças à validade da S02. |
+| **#177** | Time (Papel A/C) | Consolidação | Fechamento de pendências S01 ([docs/escolha_software.md](docs/escolha_software.md), [docs/planejamento_pesquisa.md](docs/planejamento_pesquisa.md)), revisão preliminar das 7 categorias e [docs/relatorio_s02.md](docs/relatorio_s02.md). |
+
 ---
 
 ## 4. Coleta Piloto
@@ -86,7 +96,37 @@ Para apagar o ambiente e os volumes: `docker compose -f docker/docker-compose.ym
 
 ---
 
-## 5. Regras de Ética e Conformidade
+## 5. Coleta e Análise Definitiva (S02)
+
+A coleta definitiva da S02 mede as duas instâncias reais em Docker (`4.5.16` e `5.3.1`) em ordem ABBA determinística, separando o regime `warm` (N = 80 repetições por tela e versão, 640 requisições) e o regime `cold` (N = 10 por tela e versão, 80 requisições com purga de cache antes de cada requisição), incluindo a tela `tentativa_quiz` (5 questões, com descarte da tentativa após cada medição) e auditoria `axe-core`.
+
+Reprodução completa (com os contêineres da seção 4 ativos e `MOODLE_ALUNO_SENHA` exportada):
+
+```bash
+cd lab05
+# Para gerar gráficos (seção opcional), instale também matplotlib>=3.8 (extra [graficos])
+pip install -e ".[axe,dev,graficos]"
+
+python scripts/coleta_s02.py                         # gera dados/reais/amostra_s02.csv, amostra_s02_cold.csv e resumos
+python scripts/auditoria_axe.py --s02                # gera dados/reais/axe/<versao>_<tela>.json
+python scripts/validar_s02.py --dir dados/reais --repeticoes 80 --repeticoes-cold 10
+python scripts/analisar_s02.py                       # grava dados/reais/analise_s02.json
+python scripts/gerar_graficos_s02.py                 # grava os 4 gráficos em figuras/
+pytest                                               # suíte completa (sem rede e sem Docker)
+```
+
+Saídas versionadas da S02 em `dados/reais/` e `figuras/`:
+- `dados/reais/amostra_s02.csv` e `resumo_s02.json`: 640 medições `warm` e estatísticas descritivas.
+- `dados/reais/amostra_s02_cold.csv` e `resumo_s02_cold.json`: 80 medições `cold` e estatísticas descritivas.
+- `dados/reais/axe/<versao>_<tela>.json`: 8 relatórios `axe-core` (WCAG 2.0/2.1 A e AA).
+- `dados/reais/analise_s02.json`: resultados inferenciais e de sensibilidade ([docs/analise_s02.md](docs/analise_s02.md)).
+- `figuras/*.png`: 4 gráficos reproduzíveis a partir dos dados versionados ([docs/ameacas_validade.md](docs/ameacas_validade.md)).
+
+`python scripts/coleta_s02.py --simulado` gera dados sintéticos em `dados/reais_simulado/` para validar o pipeline sem Docker.
+
+---
+
+## 6. Regras de Ética e Conformidade
 
 Em estrita consonância com o enunciado do laboratório:
 1. **Sem teste de carga em terceiros:** todo o tráfego de medição ocorre estritamente em contêineres locais isolados (`localhost`).
@@ -95,18 +135,21 @@ Em estrita consonância com o enunciado do laboratório:
 
 ---
 
-## 6. Estrutura de Pastas
+## 7. Estrutura de Pastas
 
 ```text
 lab05/
 ├── docs/
-│   ├── escolha_software.md              # [#162] Evidências dos 3 critérios
-│   ├── planejamento_pesquisa.md         # [#163] GQM, hipóteses, 7 categorias
-│   ├── plano_coleta_instrumentacao.md   # [#164/#166] Ambiente, roteiro, ética e piloto
+│   ├── escolha_software.md              # [#162/#177] Evidências dos 3 critérios
+│   ├── planejamento_pesquisa.md         # [#163/#177] GQM, hipóteses, 7 categorias
+│   ├── plano_coleta_instrumentacao.md   # [#164/#166/#181] Ambiente, roteiro, ética, piloto e S02
 │   ├── plano_analise.md                 # [#165] Métricas, testes, poder e impacto
 │   ├── analise_piloto.md                # [#167] Pipeline e suficiência da amostra
-│   └── relatorio_s01.md                 # [#167] Índice e estado das entregas da S01
-├── docker/                              # [#166] Ambiente Docker do piloto
+│   ├── relatorio_s01.md                 # [#167] Índice e estado das entregas da S01
+│   ├── analise_s02.md                   # [#175/#182] Análise estatística real da S02 (M1–M4)
+│   ├── ameacas_validade.md              # [#176/#183] Gráficos e ameaças à validade da S02
+│   └── relatorio_s02.md                 # [#177] Índice, resumo e pendências da S02
+├── docker/                              # [#166] Ambiente Docker do piloto e S02
 │   ├── docker-compose.yml
 │   ├── php-moodle.ini
 │   ├── preparar_codigo.sh               # baixa as tags oficiais (docker/codigo/ não é versionado)
@@ -115,17 +158,27 @@ lab05/
 │   └── .env.example
 ├── scripts/
 │   ├── coleta_piloto.py                 # [#164/#166] Medição HTTP/TTFB do piloto (real e --simulado)
-│   ├── coleta_s02.py                    # [#172] Medição HTTP/TTFB da S02 com tentativa_quiz (real e --simulado)
+│   ├── coleta_s02.py                    # [#172/#174] Medição HTTP/TTFB da S02 com tentativa_quiz (real e --simulado)
 │   ├── auditoria_axe.py                 # [#166/#172] Auditoria axe-core (piloto e --s02)
 │   ├── validar_piloto.py                # [#166] Validador dos dados do piloto
 │   ├── validar_s02.py                   # [#172] Validador dos dados da S02
-│   └── analisar_piloto.py               # [#167] Análise do piloto
-├── tests/                               # [#166/#167] Testes dos scripts
+│   ├── analisar_piloto.py               # [#167] Análise do piloto
+│   ├── analisar_s02.py                  # [#175/#182] Análise estatística da S02
+│   └── gerar_graficos_s02.py            # [#176/#183] Geração dos gráficos da S02
+├── tests/                               # [#166/#167/#172/#175/#183] Testes dos scripts
+├── figuras/                             # [#183] Gráficos gerados a partir de dados/reais/
 ├── dados/
-│   └── piloto/                          # Dados reais do piloto
-│       ├── amostra_piloto.csv
-│       ├── resumo_piloto.json
-│       ├── analise_piloto.json          # [#167]
+│   ├── piloto/                          # Dados reais do piloto
+│   │   ├── amostra_piloto.csv
+│   │   ├── resumo_piloto.json
+│   │   ├── analise_piloto.json          # [#167]
+│   │   └── axe/
+│   └── reais/                           # [#181/#182] Dados reais da S02
+│       ├── amostra_s02.csv
+│       ├── amostra_s02_cold.csv
+│       ├── resumo_s02.json
+│       ├── resumo_s02_cold.json
+│       ├── analise_s02.json
 │       └── axe/
 ├── pyproject.toml                       # Dependências dos scripts
 ├── enunciado.md                         # Enunciado oficial da disciplina
