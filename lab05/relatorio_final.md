@@ -1,4 +1,4 @@
-# Laboratório de Experimentação de Software — Relatório Final (Rascunho)
+# Laboratório de Experimentação de Software — Relatório Final
 
 | Campo | Valor |
 |---|---|
@@ -10,7 +10,7 @@
 | **Grupo (trio)** | Marcela Mendes Campos (`@marcelacamposm`) · João Pedro Peres (`@jaoppb`) · Gabriel Assis de Souza (`@GabriAssiss`) |
 | **Link do Repositório** | [Repositório GitHub](https://github.com/jaoppb/laboratorio-experimentacao-de-software) |
 | **Link do GitHub Projects** | [GitHub Projects (v2)](https://github.com/users/jaoppb/projects/3/views/1) |
-| **Data de entrega (rascunho S03)** | 02/12/2026 |
+| **Data de entrega** | 03/12/2026 |
 
 ---
 
@@ -172,7 +172,7 @@ A partir das medições reais e dos números públicos de `stats.moodle.org` (02
 
 ## 9. Conclusões e Recomendação Prática
 
-1. **O que o estudo mostrou:** em ambiente controlado, migrar do Moodle 4.5.16 para o 5.3.1 aumentou o TTFB mediano nas 4 telas, com impacto prático desprezível em navegação leve (+1,78 a +4,61 ms) e regressão concentrada em `tentativa_quiz` (+16,50 ms; +32,3%; $\Delta = 1,00$). Não houve diferença observada em erros HTTP (0/360) nem em acessibilidade automática (`axe-core`).
+1. **O que o estudo mostrou:** em ambiente controlado (host único, sem concorrência), migrar do Moodle 4.5.16 para o 5.3.1 aumentou o TTFB mediano de servidor nas 4 telas, com impacto prático desprezível em navegação leve (+1,78 a +4,61 ms) e regressão concentrada em `tentativa_quiz` (+16,50 ms; +32,3%; $\Delta = 1,00$). Não houve diferença observada em erros HTTP (0/360) nem em acessibilidade automática (`axe-core`). Essa inferência causal vale exclusivamente para o tempo de resposta do servidor (*core*) sob as condições controladas do experimento.
 2. **O que isso significa para quem usa:** o ganho operacional e de segurança de migrar para a linha **5.3 LTS** (suporte até 01/10/2029) continua justificando a atualização, mas ela **não deve ser feita às cegas**: recomenda-se *profiling* prévio do fluxo de questionários e testes em ambiente de homologação com plugins reais e carga representativa antes da virada em produção.
 
 ---

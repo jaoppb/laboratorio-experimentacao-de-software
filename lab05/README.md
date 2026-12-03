@@ -2,7 +2,7 @@
 
 **Sprint 1:** Proposta do software (Moodle) + Pergunta de pesquisa + GQM e hipóteses + 7 Categorias + Plano de coleta e instrumentação + Plano de análise + Coleta piloto (executada em Moodle real) + Análise do piloto e consolidação da entrega.  
 **Sprint 2:** Coleta definitiva real em Docker (`dados/reais/`, N = 80 `warm` + N = 10 `cold` + `axe-core`) + Análise estatística M1–M4 (`analise_s02.md`) + Gráficos e ameaças à validade (`ameacas_validade.md`) + Fechamento de pendências S01 e consolidação (`relatorio_s02.md`).  
-**Sprint 3:** Estimativa de impacto (`impacto.md`) + Conclusões, limitações e revisão final das 7 categorias (`conclusoes_limitacoes.md`) + Rascunho do documento final (`relatorio_final.md`) e apresentação de 10 min (`apresentacao/slides.md`, `docs/apresentacao.md`) + Consolidação (`relatorio_s03.md`).
+**Entrega Final:** Documento final ([relatorio_final.md](relatorio_final.md) / [relatorio_final.html](relatorio_final.html)), apresentação de 10 min ([apresentacao/slides.md](apresentacao/slides.md) / [apresentacao/slides.html](apresentacao/slides.html), roteiro em [docs/apresentacao.md](docs/apresentacao.md)) e guia de preparação para banca ([docs/faq_banca.md](docs/faq_banca.md)).
 
 - **Repositório:** <https://github.com/jaoppb/laboratorio-experimentacao-de-software>
 - **GitHub Projects:** <https://github.com/users/jaoppb/projects/3/views/1>
@@ -61,7 +61,7 @@ Cada integrante é responsável por áreas metodológicas e técnicas estruturad
 | Issue | Integrante | Papel | Documento / Artefato |
 |---|---|---|---|
 | **#184** | Marcela Campos | Papel C / Fechamento | [docs/impacto.md](docs/impacto.md) — Estimativa de impacto institucional e global; [docs/conclusoes_limitacoes.md](docs/conclusoes_limitacoes.md) — Conclusões, limitações e revisão final das 7 categorias. |
-| **#185** | João Pedro Peres | Entrega Final | [relatorio_final.md](relatorio_final.md) — Rascunho do documento final; [apresentacao/slides.md](apresentacao/slides.md) e [docs/apresentacao.md](docs/apresentacao.md) — Slides Marp e roteiro de 10 min; [docs/relatorio_s03.md](docs/relatorio_s03.md) — Consolidação da S03. |
+| **#185 / Entrega Final** | Time | Entrega Final | [relatorio_final.md](relatorio_final.md) e [relatorio_final.html](relatorio_final.html) — Documento final exportado; [apresentacao/slides.md](apresentacao/slides.md), [apresentacao/slides.html](apresentacao/slides.html) e [docs/apresentacao.md](docs/apresentacao.md) — Slides e roteiro de 10 min; [docs/faq_banca.md](docs/faq_banca.md) — FAQ de preparação para a banca; [docs/relatorio_s03.md](docs/relatorio_s03.md) — Consolidação da S03. |
 
 ---
 

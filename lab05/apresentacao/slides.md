@@ -115,10 +115,19 @@ paginate: true
 
 ---
 
-## 10. Impacto no Mundo Real e Recomendação
+## 10. Impacto no Mundo Real (Institucional e Global)
 
 - **Universidade (30.000 alunos ativos):**
   - **Perfil A (navegação regular, 15 reqs/dia):** +55,84 ms/aluno/dia → **+0,47 h/dia** agregadas (**imperceptível ao aluno**, ~5,6 s/semestre).
   - **Perfil B (dia de avaliação, +10 reqs quiz):** +165,00 ms/aluno/dia → **+1,38 h/dia** concentradas na janela de prova (+13,75 min PHP-FPM em pico de 5.000 alunos/hora).
 - **Ecossistema global (2% dos ~519M usuários):** ~**161 h/dia** (regular) + ~**47,6 h/dia** (avaliações).
-- **Recomendação:** **Migrar para a 5.3 LTS** (suporte até `01/10/2029`), porém **não às cegas** — realizar *profiling* de `tentativa_quiz` e validação prévia com plugins e carga reais.
+
+---
+
+## 11. O que NÃO é Possível Afirmar & Recomendação
+
+- **O que NÃO é possível afirmar:**
+  - Que o aluno perceberá lentidão em rede real (latência de ISP e JS do navegador dominam).
+  - Como as versões se comportam sob **alta concorrência** (saturação de CPU/MariaDB) ou com **plugins/temas de terceiros**.
+  - Que o Moodle 5.3.1 é "totalmente acessível" (`axe-core` cobre apenas regras automáticas) ou tem taxa de erro exatamente zero (IC Wilson até 1,06%).
+- **Recomendação Prática:** **Migrar para a 5.3 LTS** (suporte de segurança até `01/10/2029`), porém **não às cegas** — realizar *profiling* prévio de `tentativa_quiz` e validação em homologação com plugins e carga reais.
