@@ -1,9 +1,9 @@
 # Planejamento da pesquisa: Moodle
 
-**Issue:** #163 · **Responsável:** Gabriel Assis de Souza · **Versão:** 1 (Lab05S01, a revisar nas S02 e S03)
+**Issue:** #163 (revisado em #177) · **Responsável:** Gabriel Assis de Souza · **Versão:** 2 (revisado na Lab05S02; versão final na S03)
 **Software:** Moodle (ver `escolha_software.md`, entregue na #162)
 
-> Os itens marcados como **[decisão do grupo]** são propostas do responsável pela issue e precisam ser validados pelo trio antes da coleta.
+> Todos os itens marcados originalmente como **[decisão do grupo]** na S01 foram validados pelo trio e confirmados na execução da S02.
 
 ## 1. Caminho escolhido (enunciado, seção 2b)
 
@@ -12,14 +12,14 @@
 | **Rodar o software no ambiente do grupo** (principal) | Subir o Moodle em contêineres Docker, com as mesmas configurações, nas duas versões LTS ainda mantidas: **4.5 LTS** e **5.3 LTS** |
 | **Avaliar a qualidade do produto** (secundário) | Medir acessibilidade (WCAG, com axe) das mesmas telas nas duas versões, característica da ISO/IEC 25010 |
 
-Não é o caminho "outro", então não há combinação extra a fazer com o professor. Não há teste de carga em sistema de terceiros, e nenhuma coleta usa repositório do GitHub como objeto. **[decisão do grupo]**
+Não é o caminho "outro", então não há combinação extra a fazer com o professor. Não há teste de carga em sistema de terceiros, e nenhuma coleta usa repositório do GitHub como objeto (validado pelo trio na S01/S02).
 
 ## 2. Pergunta de pesquisa
 
 **PP:** Ao migrar o Moodle da versão 4.5 LTS para a 5.3 LTS, em ambiente controlado e com a mesma configuração, o tempo de resposta das páginas mais usadas por alunos muda? E a quantidade de violações de acessibilidade nessas páginas?
 
 Perguntas derivadas:
-- **PP1:** O tempo de resposta (TTFB) de login, painel, página de curso e tentativa de questionário difere entre as versões?
+- **PP1:** O tempo de resposta (TTFB) de login, painel, página de curso e tentativa de questionário (`tentativa_quiz`, questionário de 5 questões de múltipla escolha) difere entre as versões?
 - **PP2:** A taxa de erros HTTP sob a mesma carga difere entre as versões?
 - **PP3:** O número de violações do axe nas mesmas telas difere entre as versões?
 
@@ -50,7 +50,7 @@ Cuidado de medição (Lei de Goodhart): o TTFB sozinho pode ser "jogado" por cac
 - **H0₃:** o número de violações do axe por tela é igual nas duas versões.
 - **H1₃:** o número de violações difere.
 
-Testes previstos (a confirmar na análise, S02): Mann-Whitney para M1 e M4 (tempos costumam ser assimétricos), teste de proporções para M3, e tamanho do efeito (delta de Cliff e razão das medianas). Reaproveita a escolha de teste e a discussão de erro tipo I e poder do Lab04.
+Testes confirmados na análise da S02 (`analise_s02.md`): Mann-Whitney bicaudal com ajuste de Holm para M1 e M2 (tempos assimétricos e com caudas), delta de Cliff com IC 95% bootstrap e razão das medianas para tamanho do efeito; teste exato de Fisher e IC 95% de Wilson para M3; Wilcoxon pareado por regra WCAG para M4 (reportado descritivamente quando todas as diferenças pareadas são zero). Reaproveita a escolha de teste e a discussão de erro tipo I e poder do Lab04.
 
 ## 5. Variáveis e design (resumo)
 
@@ -58,26 +58,26 @@ Testes previstos (a confirmar na análise, S02): Mann-Whitney para M1 e M4 (temp
 |---|---|
 | Independente (fator) | Versão do Moodle: 4.5 LTS e 5.3 LTS (2 níveis) |
 | Dependentes | M1 a M4 |
-| Controladas | Mesma versão de PHP aceita pelas duas (confirmar nos requisitos oficiais), mesmo banco e versão, mesma imagem base, mesmos limites de CPU e memória, mesmo curso e usuários sintéticos, mesma máquina |
-| Possíveis confundidoras | Cache (frio e quente), ruído da máquina do grupo, ordem de execução |
+| Controladas | PHP 8.3, MariaDB 11.4, mesma imagem base, 2 CPUs e 2 GB de RAM por instância, mesmo curso e usuário sintéticos (`aluno_teste_1`), mesma máquina host |
+| Possíveis confundidoras | Cache (`warm` e `cold` separados na S02), ruído da máquina do grupo, ordem de execução (mitigada com ordem ABBA determinística) |
 
-Design: comparação entre dois tratamentos, com repetições e ordem alternada das execuções. Objetos: as 4 páginas mais usadas por alunos. A instrumentação é do papel B (#164) e roda só no ambiente do próprio grupo. Sem dados pessoais.
+Design: comparação entre dois tratamentos (Moodle 4.5.16 × Moodle 5.3.1), com ordem contrabalanceada ABBA determinística, N = 80 repetições `warm` e N = 10 `cold` por tela e versão, e descarte da tentativa de quiz após cada repetição. Objetos: as 4 páginas mais usadas por alunos. A instrumentação é do papel B (#164/#172/#174) e roda só no ambiente do próprio grupo. Sem dados pessoais.
 
-## 6. As 7 categorias da pesquisa (primeira versão)
+## 6. As 7 categorias da pesquisa (revisão preliminar S02)
 
-| Categoria | Classificação | Justificativa |
+| Categoria | Classificação | Justificativa (atualizada para o executado na S02) |
 |---|---|---|
-| **Natureza** | Pesquisa aplicada | Resolve um problema prático: decidir se vale migrar de versão |
-| **Objetivos** | Explicativa (comparativa) | Busca verificar se a versão causa diferença nas métricas, e não só descrever o desempenho |
-| **Abordagem** | Quantitativa | Todas as métricas (TTFB, erro, violações) são numéricas e analisadas com estatística |
-| **Procedimentos** | Experimento (de laboratório) | Há um fator manipulado (a versão) e medição em ambiente construído pelo grupo, não observação do sistema em produção |
-| **Tempo** | Transversal | As medições são feitas em um período curto, sem acompanhar a evolução ao longo do tempo |
-| **Controle** | Experimento controlado | Configuração, dados e hardware são fixados e só a versão varia. Não há participantes humanos, então o controle vem do ambiente |
-| **Nível de evidência** | Moderado | Boa validade interna, mas validade externa limitada: um servidor do grupo com dados sintéticos não representa instalações reais |
+| **Natureza** | Pesquisa aplicada | Resolve um problema prático de engenharia: subsidiar a decisão de migração entre Moodle 4.5 LTS e 5.3 LTS |
+| **Objetivos** | Explicativa (comparativa) | Verifica se a mudança de versão causa diferença em TTFB, taxa de erros e violações de acessibilidade em ambiente controlado |
+| **Abordagem** | Quantitativa | Todas as métricas (M1–M4, incluindo regime `cold`) são numéricas e analisadas com estatística inferencial e descritiva |
+| **Procedimentos** | Experimento (de laboratório) | Há fator manipulado (versão do Moodle) com medição automatizada via `httpx` e `axe-core` em contêineres Docker do grupo, sem observação em produção |
+| **Tempo** | Transversal | As medições definitivas da S02 foram coletadas em janela única controlada (N = 80 `warm` e N = 10 `cold` por célula), sem acompanhamento longitudinal |
+| **Controle** | Experimento controlado | Hardware (host), PHP 8.3, MariaDB 11.4, limites de CPU/RAM, dados sintéticos e ordem ABBA são fixados; apenas a versão do Moodle varia (1 usuário sintético, sem carga concorrente) |
+| **Nível de evidência** | Moderado | Boa validade interna pelo controle ambiental e ordem ABBA, mas validade externa e de construto limitadas: 1 usuário sintético sem carga, dados sintéticos e TTFB restrito ao tempo de servidor |
 
-Esta tabela deve ser revista nas S02 e S03 conforme o que de fato for executado.
+Esta tabela passou por revisão preliminar na S02 (#177) e será fechada na S03.
 
-## 7. Ameaças à validade (primeira versão, a detalhar na S02)
+## 7. Ameaças à validade (versão inicial; detalhamento S02 em `ameacas_validade.md`)
 
 | Tipo | Ameaça | Mitigação prevista |
 |---|---|---|
@@ -88,6 +88,6 @@ Esta tabela deve ser revista nas S02 e S03 conforme o que de fato for executado.
 
 ## 8. Pendências
 
-- [ ] O trio valida o caminho e a pergunta de pesquisa (itens **[decisão do grupo]**).
-- [ ] Conferir os requisitos de PHP e banco de dados do Moodle 4.5 e do 5.3 para fixar o ambiente.
-- [ ] Conferir a coerência com o plano de coleta (#164) e o plano de análise (#165).
+- [x] O trio valida o caminho e a pergunta de pesquisa *(validado pelo trio; PP1 alinhada a `tentativa_quiz` com 5 questões).*
+- [x] Conferir os requisitos de PHP e banco de dados do Moodle 4.5 e do 5.3 para fixar o ambiente *(fixado em PHP 8.3 e MariaDB 11.4 para Moodle 4.5.16 e 5.3.1).*
+- [x] Conferir a coerência com o plano de coleta (#164) e o plano de análise (#165) *(coerente com `#164`/`#172`/`#174`, `#165` e execução real `#181`/`#182`/`#183`).*
